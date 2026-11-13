@@ -7,13 +7,7 @@ const outDir = process.argv[2];
 if (!outDir) throw new Error("outDir required");
 await mkdir(outDir, { recursive: true });
 
-const SITES = [
-  { id: "south-wollo", lat: 11.13, lon: 39.63 },
-  { id: "north-shewa", lat: 9.68, lon: 39.53 },
-  { id: "bale", lat: 7.12, lon: 40.0 },
-  { id: "east-gojjam", lat: 10.33, lon: 37.73 },
-  { id: "south-tigray", lat: 12.78, lon: 39.53 },
-];
+import { SITES } from "./places.mjs";
 // PRECTOTCORR rain mm/day; T2M_MAX/T2M_MIN °C; RH2M %; ALLSKY_SFC_SW_DWN MJ/m2/day;
 // WS2M m/s; GWETROOT root-zone soil wetness (0-1).
 const PARAMS = "PRECTOTCORR,T2M_MAX,T2M_MIN,RH2M,ALLSKY_SFC_SW_DWN,WS2M,GWETROOT";

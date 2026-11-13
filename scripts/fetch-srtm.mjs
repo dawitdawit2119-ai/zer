@@ -1,7 +1,9 @@
 // Downloads NASA SRTM GL3 (3 arc-second, ~90 m) tiles from LP DAAC and computes,
 // for a ~5 km window around each site: elevation and the share of land on
 // gentle / moderate / steep slopes. Writes lib/terrain.json.
-// Needs ~/.earthdata-token. Usage: node scripts/fetch-srtm.mjs <cacheDir>
+// Needs ~/.earthdata-token. Usage: node scripts/fetch-srtm.mjs <cacheDir>   (SITE=id,id to limit)
+// SRTM covers 60°N–56°S. If Node's fetch cannot connect, pre-download
+// <tile>.SRTMGL3.hgt.zip into <cacheDir> with curl; the script reads the zip.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
@@ -13,13 +15,7 @@ if (!cacheDir) throw new Error("cacheDir required");
 await mkdir(cacheDir, { recursive: true });
 const token = (await readFile(join(homedir(), ".earthdata-token"), "utf8")).trim();
 
-const SITES = [
-  { id: "south-wollo", lat: 11.13, lon: 39.63 },
-  { id: "north-shewa", lat: 9.68, lon: 39.53 },
-  { id: "bale", lat: 7.12, lon: 40.0 },
-  { id: "east-gojjam", lat: 10.33, lon: 37.73 },
-  { id: "south-tigray", lat: 12.78, lon: 39.53 },
-];
+import { SITES } from "./places.mjs";
 const HALF = 0.05; // degrees each side (~5.5 km)
 const N = 1201; // samples per tile side for 3 arc-second data
 
@@ -68,8 +64,11 @@ async function elev(lat, lon) {
   return v === -32768 ? null : v; // void
 }
 
-const out = {};
+const termFile = join(import.meta.dirname, "..", "lib", "terrain.json");
+const out = existsSync(termFile) ? JSON.parse(await readFile(termFile, "utf8")).sites : {};
+let failed = 0;
 for (const s of SITES) {
+ try {
   const step = 3 / 3600;
   const dy = step * 111_320;
   const dx = step * 111_320 * Math.cos((s.lat * Math.PI) / 180);
@@ -93,6 +92,11 @@ for (const s of SITES) {
     flat: share(0, 3), gentle: share(3, 8), moderate: share(8, 15), steep: share(15, 30), verySteep: share(30, Infinity),
   };
   console.log(s.id, JSON.stringify(out[s.id]));
+ } catch (e) {
+  failed++;
+  console.log(`${s.id}: no terrain (${e.message}) — download the tile zips with curl into the cache and run again`);
+ }
 }
-await writeFile(join(import.meta.dirname, "..", "lib", "terrain.json"),
+if (failed) process.exitCode = 1;
+await writeFile(termFile,
   JSON.stringify({ source: "NASA SRTM GL3 v003 (LP DAAC), ~90 m; slope share within the window", sites: out }, null, 2));

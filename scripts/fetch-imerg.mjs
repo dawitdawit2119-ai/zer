@@ -1,7 +1,7 @@
 // Downloads NASA GPM IMERG Final daily rainfall (GPM_3IMERGDF v07) for each
 // site through the Giovanni time-series API. Needs an Earthdata Login token
 // in ~/.earthdata-token (never printed, never committed).
-// Usage: node scripts/fetch-imerg.mjs <outDir> [start] [end]
+// Usage: node scripts/fetch-imerg.mjs <outDir> [start] [end]   (SITE=id,id to limit; cached CSVs are skipped)
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
@@ -12,17 +12,9 @@ if (!outDir) throw new Error("outDir required");
 await mkdir(outDir, { recursive: true });
 const token = (await readFile(join(homedir(), ".earthdata-token"), "utf8")).trim();
 
-const SITES = [
-  { id: "south-wollo", lat: 11.13, lon: 39.63 },
-  { id: "north-shewa", lat: 9.68, lon: 39.53 },
-  { id: "bale", lat: 7.12, lon: 40.0 },
-  { id: "east-gojjam", lat: 10.33, lon: 37.73 },
-  { id: "south-tigray", lat: 12.78, lon: 39.53 },
-];
-const only = process.env.SITE;
+import { SITES } from "./places.mjs";
 
 for (const s of SITES) {
-  if (only && s.id !== only) continue;
   const file = join(outDir, `${s.id}.csv`);
   if (existsSync(file)) { console.log(`${s.id}: cached`); continue; }
   const url = "https://api.giovanni.earthdata.nasa.gov/timeseries?" + new URLSearchParams({
@@ -39,6 +31,7 @@ for (const s of SITES) {
       });
       const body = await res.text();
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${body.slice(0, 300)}`);
+      if (!body.includes("Timestamp")) throw new Error(`not a Giovanni CSV: ${body.slice(0, 200)}`);
       await writeFile(file, body);
       const lines = body.trim().split("\n");
       console.log(`${s.id}: ${lines.length} lines; head: ${lines.slice(0, 3).join(" | ").slice(0, 300)}`);

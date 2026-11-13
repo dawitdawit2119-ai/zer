@@ -50,6 +50,66 @@
       "moderate": 19,
       "steep": 28,
       "verySteep": 35
+    },
+    "nebraska": {
+      "elevation": 594,
+      "windowKm": 11,
+      "medianSlopePct": 1,
+      "flat": 99,
+      "gentle": 1,
+      "moderate": 0,
+      "steep": 0,
+      "verySteep": 0
+    },
+    "punjab": {
+      "elevation": 238,
+      "windowKm": 11,
+      "medianSlopePct": 1,
+      "flat": 98,
+      "gentle": 2,
+      "moderate": 0,
+      "steep": 0,
+      "verySteep": 0
+    },
+    "western-kenya": {
+      "elevation": 1360,
+      "windowKm": 11,
+      "medianSlopePct": 4,
+      "flat": 23,
+      "gentle": 68,
+      "moderate": 8,
+      "steep": 1,
+      "verySteep": 0
+    },
+    "mato-grosso": {
+      "elevation": 395,
+      "windowKm": 11,
+      "medianSlopePct": 2,
+      "flat": 72,
+      "gentle": 26,
+      "moderate": 2,
+      "steep": 0,
+      "verySteep": 0
+    },
+    "sahel-niger": {
+      "elevation": 211,
+      "windowKm": 11,
+      "medianSlopePct": 2,
+      "flat": 86,
+      "gentle": 14,
+      "moderate": 0,
+      "steep": 0,
+      "verySteep": 0
+    },
+    "castilla-leon": {
+      "elevation": 753,
+      "windowKm": 11,
+      "medianSlopePct": 2,
+      "flat": 83,
+      "gentle": 15,
+      "moderate": 2,
+      "steep": 1,
+      "verySteep": 0
     }
   }
 }
