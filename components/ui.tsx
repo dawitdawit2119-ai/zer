@@ -180,7 +180,7 @@ export function ConfidenceBadge({ level }: { level: "high" | "medium" | "low" })
   );
 }
 
-export function Icon({ name, size = 18 }: { name: "globe" | "pin" | "plus" | "minus" | "home" | "sun" | "moon" | "layers" | "satellite" | "speaker" | "send" | "stop" | "check" | "offline"; size?: number }) {
+export function Icon({ name, size = 18 }: { name: "globe" | "pin" | "plus" | "minus" | "home" | "sun" | "moon" | "layers" | "satellite" | "speaker" | "send" | "stop" | "check" | "offline" | "contrast" | "arrow"; size?: number }) {
   const p: Record<string, React.ReactNode> = {
     globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></>,
     pin: <><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
@@ -195,6 +195,8 @@ export function Icon({ name, size = 18 }: { name: "globe" | "pin" | "plus" | "mi
     send: <path d="M4 12l16-8-6 16-3-7z" />,
     stop: <rect x="6" y="6" width="12" height="12" rx="2" />,
     check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+    contrast: <><circle cx="12" cy="12" r="8.5" /><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" /></>,
+    arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
     offline: <><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0" /><path d="M3 3l18 18" /></>,
   };
   return (

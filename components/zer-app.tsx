@@ -168,33 +168,39 @@ export default function ZerApp() {
   useEffect(() => { if (analysis) setAnalysisError(null); }, [analysis]);
   const recomputing = dPri !== farm.priorities || dScenario !== scenario || dCurrent !== farm.current;
 
-  const go = (s: StepId) => { setStep(s); requestAnimationFrame(() => document.getElementById("zer-steps")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
+  const go = (s: StepId) => { setStep(s); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" })); };
   const needAnalysis = (node: (a: Analysis) => React.ReactNode, title: L) =>
     analysis ? node(analysis) : <WaitingForData place={place} title={title} error={loadError ?? analysisError} />;
 
+  const header = (overlay: boolean) => <SiteHeader lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} online={online} ready={ready} overlay={overlay} />;
+  const nav = <StepNav step={step} go={go} hasAnalysis={!!analysis} />;
+
   return (
     <LangProvider lang={lang}>
-      <SiteHeader lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} online={online} ready={ready} compact={step !== "place"} />
-      <StepNav step={step} go={go} hasAnalysis={!!analysis} />
-      <main className="mx-auto w-full max-w-[1320px] px-4 pb-24 sm:px-6 lg:px-10">
-        {step !== "place" && <PlaceStrip place={place} data={raw} onChange={() => go("place")} recomputing={recomputing} />}
-        <div className="pt-6 sm:pt-8">
-          {step === "place" && (
-            <PlaceStep place={place} places={[...PLACES, ...extraPlaces]} metrics={metrics} layer={layer} setLayer={setLayer}
-              onPickPlace={(p) => { choosePlace(p); ensureData(p).catch(() => {}); }}
-              live={live} onAnalysePoint={analysePoint} onCancelLive={cancelLive} online={online}
-              next={() => go("farm")} hasData={!!raw} />
-          )}
-          {step === "farm" && <FarmStep place={place} farm={farm} setFarm={setFarm} analysis={analysis} next={() => go("climate")} />}
-          {step === "climate" && needAnalysis((a) => <ClimateStep analysis={a} data={raw!} place={place} next={() => go("calendar")} />, { en: "Your climate", am: "የአየር ንብረትዎ" })}
-          {step === "calendar" && needAnalysis((a) => <CalendarStep analysis={a} data={raw!} next={() => go("compare")} />, { en: "Field calendar", am: "የማሳ ቀን መቁጠሪያ" })}
-          {step === "compare" && needAnalysis((a) => <CompareStep analysis={a} scenario={scenario} setScenario={setScenario} recomputing={recomputing} next={() => go("replay")} />, { en: "Compare", am: "ያወዳድሩ" })}
-          {step === "replay" && needAnalysis((a) => <ReplayStep analysis={a} place={place} next={() => go("model")} />, { en: "Season replay", am: "የወቅቶች ድግግሞሽ" })}
-          {step === "model" && needAnalysis((a) => <ModelStep model={a.model} place={place} next={() => go("ask")} />, { en: "The model", am: "ሞዴሉ" })}
-          {step === "ask" && needAnalysis((a) => <AskStep facts={a.factsForAI} online={online} place={place} />, { en: "Ask Zer", am: "ዘርን ይጠይቁ" })}
-          {step === "sources" && <SourcesStep data={raw} />}
-        </div>
-      </main>
+      {step === "place" ? (
+        <PlaceStep place={place} places={[...PLACES, ...extraPlaces]} metrics={metrics} layer={layer} setLayer={setLayer}
+          onPickPlace={(p) => { choosePlace(p); ensureData(p).catch(() => {}); }}
+          live={live} onAnalysePoint={analysePoint} onCancelLive={cancelLive} online={online}
+          next={() => go("farm")} hasData={!!raw} header={header(true)} nav={nav} />
+      ) : (
+        <>
+          {header(false)}
+          <PlaceStrip place={place} data={raw} onChange={() => go("place")} recomputing={recomputing} />
+          {nav}
+          <main className="mx-auto w-full max-w-[1440px] px-4 pb-24 sm:px-6 lg:px-10">
+            <div className="pt-8 sm:pt-10">
+              {step === "farm" && <FarmStep place={place} farm={farm} setFarm={setFarm} analysis={analysis} next={() => go("climate")} />}
+              {step === "climate" && needAnalysis((a) => <ClimateStep analysis={a} data={raw!} place={place} next={() => go("calendar")} />, { en: "Your climate", am: "የአየር ንብረትዎ" })}
+              {step === "calendar" && needAnalysis((a) => <CalendarStep analysis={a} data={raw!} next={() => go("compare")} />, { en: "Field calendar", am: "የማሳ ቀን መቁጠሪያ" })}
+              {step === "compare" && needAnalysis((a) => <CompareStep analysis={a} scenario={scenario} setScenario={setScenario} recomputing={recomputing} next={() => go("replay")} />, { en: "Compare", am: "ያወዳድሩ" })}
+              {step === "replay" && needAnalysis((a) => <ReplayStep analysis={a} place={place} next={() => go("model")} />, { en: "Season replay", am: "የወቅቶች ድግግሞሽ" })}
+              {step === "model" && needAnalysis((a) => <ModelStep model={a.model} place={place} next={() => go("ask")} />, { en: "The model", am: "ሞዴሉ" })}
+              {step === "ask" && needAnalysis((a) => <AskStep facts={a.factsForAI} online={online} place={place} />, { en: "Ask Zer", am: "ዘርን ይጠይቁ" })}
+              {step === "sources" && <SourcesStep data={raw} />}
+            </div>
+          </main>
+        </>
+      )}
       <SiteFooter lang={lang} />
     </LangProvider>
   );
@@ -203,7 +209,7 @@ export default function ZerApp() {
 function SiteFooter({ lang }: { lang: Lang }) {
   return (
     <footer className="rule">
-      <div className="mx-auto flex max-w-[1320px] flex-col gap-3 px-4 py-10 sm:flex-row sm:items-end sm:justify-between sm:px-6 lg:px-10">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-10 sm:flex-row sm:items-end sm:justify-between sm:px-6 lg:px-10">
         <p className="display text-[19px] measure">
           {lang === "en"
             ? "Zer supports your judgement. It does not replace it, or the advice of your local extension officer or Development Agent."

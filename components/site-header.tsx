@@ -1,9 +1,9 @@
 "use client";
-import { useMemo } from "react";
 import type { LocationData, Place } from "@/lib/contracts";
 import type { Lang, L } from "@/lib/i18n";
 import { useLang, fmt } from "./lang";
 import { Icon } from "./ui";
+import { SatStrip } from "./sat-strip";
 import { USING_MOCK } from "./data-source";
 
 export type StepId = "place" | "farm" | "climate" | "calendar" | "compare" | "replay" | "model" | "ask" | "sources";
@@ -18,31 +18,6 @@ export const STEPS: { id: StepId; label: L; needs?: boolean }[] = [
   { id: "ask", label: { en: "Ask Zer", am: "ዘርን ይጠይቁ" }, needs: true },
   { id: "sources", label: { en: "Data & sources", am: "መረጃና ምንጮች" } },
 ];
-
-/** Hand-drawn-looking terrain contours, generated once (deterministic). */
-function Contours() {
-  const paths = useMemo(() => {
-    const out: string[] = [];
-    const centres = [[1040, 120], [260, 380]];
-    centres.forEach(([cx, cy], ci) => {
-      for (let i = 1; i <= 14; i++) {
-        const r = i * 30 + ci * 12, pts: string[] = [];
-        for (let a = 0; a <= 64; a++) {
-          const th = (a / 64) * Math.PI * 2;
-          const wob = 1 + 0.09 * Math.sin(th * 3 + i * 0.7 + ci) + 0.05 * Math.sin(th * 5 - i * 0.4);
-          pts.push(`${(cx + Math.cos(th) * r * wob * 1.35).toFixed(1)},${(cy + Math.sin(th) * r * wob).toFixed(1)}`);
-        }
-        out.push("M" + pts.join("L") + "Z");
-      }
-    });
-    return out;
-  }, []);
-  return (
-    <svg className="hero-contours" viewBox="0 0 1320 520" preserveAspectRatio="xMidYMid slice" aria-hidden>
-      {paths.map((d, i) => <path key={i} d={d} fill="none" stroke="currentColor" strokeWidth={i % 5 === 4 ? 1.4 : 0.7} />)}
-    </svg>
-  );
-}
 
 function Wordmark() {
   return (
@@ -60,16 +35,17 @@ const THEME_LABEL: Record<"system" | "light" | "dark", L> = {
   dark: { en: "Switch to night colours", am: "ወደ ሌሊት ቀለሞች ቀይር" },
 };
 
-export function SiteHeader({ lang, setLang, theme, setTheme, online, ready, compact }: {
+export function SiteHeader({ lang, setLang, theme, setTheme, online, ready, overlay }: {
   lang: Lang; setLang: (l: Lang) => void; theme: "system" | "light" | "dark"; setTheme: (t: "system" | "light" | "dark") => void;
-  online: boolean; ready: boolean; compact: boolean;
+  online: boolean; ready: boolean;
+  /** float over the satellite hero (first screen) instead of a solid bar */
+  overlay: boolean;
 }) {
   const { t } = useLang();
   const nextTheme = theme === "system" ? "dark" : theme === "dark" ? "light" : "system";
   return (
-    <header className={compact ? "border-b" : "hero"} style={compact ? { borderColor: "var(--line)", background: "var(--paper-deep)" } : undefined}>
-      {!compact && <Contours />}
-      <div className="relative mx-auto flex max-w-[1320px] items-center gap-3 px-4 py-3 sm:px-6 lg:px-10">
+    <header className={overlay ? "site-header on-image" : "site-header solid"}>
+      <div className="relative mx-auto flex max-w-[1440px] items-center gap-3 px-4 py-3.5 sm:px-6 lg:px-10">
         <Wordmark />
         {USING_MOCK && <span className="hidden rounded-full border px-2 py-0.5 text-[11px] faint sm:inline" style={{ borderColor: "var(--line-2)" }}>dev data</span>}
         <span className="flex-1" />
@@ -78,35 +54,18 @@ export function SiteHeader({ lang, setLang, theme, setTheme, online, ready, comp
             <Icon name="offline" size={15} />{t({ en: "Offline", am: "ከመስመር ውጭ" })}
           </span>
         ) : ready && (
-          <span className="hidden items-center gap-1.5 small muted sm:inline-flex" title={t({ en: "Saved on this device", am: "በዚህ መሣሪያ ተቀምጧል" })}>
+          <span className="hidden items-center gap-1.5 small muted md:inline-flex" title={t({ en: "Saved on this device", am: "በዚህ መሣሪያ ተቀምጧል" })}>
             <Icon name="check" size={15} />{t({ en: "Works offline", am: "ያለ ኢንተርኔት ይሠራል" })}
           </span>
         )}
-        <button type="button" className="btn btn-ghost btn-icon" onClick={() => setTheme(nextTheme)}
-          aria-label={t(THEME_LABEL[nextTheme])}>
-          <Icon name={theme === "dark" ? "moon" : theme === "light" ? "sun" : "satellite"} />
+        <button type="button" className="hdr-btn" onClick={() => setTheme(nextTheme)} aria-label={t(THEME_LABEL[nextTheme])} title={t(THEME_LABEL[nextTheme])}>
+          <Icon name={theme === "dark" ? "moon" : theme === "light" ? "sun" : "contrast"} />
         </button>
-        <div className="seg !grid-cols-2 !p-[3px]" role="radiogroup" aria-label={t({ en: "Language", am: "ቋንቋ" })} style={{ gridAutoColumns: "auto" }}>
-          <button type="button" role="radio" aria-checked={lang === "en"} onClick={() => setLang("en")} className="!min-h-[38px] !px-3" lang="en">English</button>
-          <button type="button" role="radio" aria-checked={lang === "am"} onClick={() => setLang("am")} className="!min-h-[38px] !px-3" lang="am" style={{ fontFamily: "var(--font-eth-sans)" }}>አማርኛ</button>
+        <div className="hdr-seg" role="radiogroup" aria-label={t({ en: "Language", am: "ቋንቋ" })}>
+          <button type="button" role="radio" aria-checked={lang === "en"} onClick={() => setLang("en")} lang="en">EN</button>
+          <button type="button" role="radio" aria-checked={lang === "am"} onClick={() => setLang("am")} lang="am" style={{ fontFamily: "var(--font-eth-sans)" }}>አማ</button>
         </div>
       </div>
-      {!compact && (
-        <div className="relative mx-auto max-w-[1320px] px-4 pb-12 pt-8 sm:px-6 sm:pt-14 lg:px-10 lg:pb-16">
-          <div className="reveal grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end">
-            <h1 className="display t-hero max-w-[15ch]">
-              {t({ en: "What should this field grow next?", am: "ይህ ማሳ በሚቀጥለው ምን ይዝራ?" })}
-            </h1>
-            <div className="space-y-4">
-              <p className="text-[17px] leading-relaxed muted measure">
-                {t({ en: "Zer reads 25 years of NASA satellite records for any farm on Earth, and compares the rotation you grow now with two alternatives: what you gain, what it costs, and how sure we are.",
-                  am: "ዘር በምድር ላይ ላለ ማንኛውም ማሳ የ25 ዓመት የናሳ የሳተላይት መረጃን ያነባል፤ አሁን የሚዘሩትን ፈረቃ ከሁለት አማራጮች ጋር ያወዳድራል፦ የሚያገኙትን፣ የሚያስከፍለውን፣ እና ምን ያህል እርግጠኛ እንደሆንን።" })}
-              </p>
-              <p className="small faint">{t({ en: "Built for farmers and extension officers. Ethiopia shown in depth.", am: "ለገበሬዎችና ለግብርና ባለሙያዎች የተሠራ። ኢትዮጵያ በጥልቀት ቀርባለች።" })}</p>
-            </div>
-          </div>
-        </div>
-      )}
     </header>
   );
 }
@@ -116,7 +75,7 @@ export function StepNav({ step, go, hasAnalysis }: { step: StepId; go: (s: StepI
   return (
     <nav id="zer-steps" aria-label={t({ en: "Steps", am: "ደረጃዎች" })} className="sticky top-0 z-30 border-b scroll-mt-0"
       style={{ borderColor: "var(--line)", background: "color-mix(in oklab, var(--paper) 86%, transparent)", backdropFilter: "blur(14px) saturate(1.2)" }}>
-      <ol className="stepnav mx-auto flex max-w-[1320px] gap-1 overflow-x-auto px-3 py-1.5 sm:px-5 lg:px-9">
+      <ol className="stepnav mx-auto flex max-w-[1440px] gap-1 overflow-x-auto px-3 py-2 sm:px-5 lg:px-9">
         {STEPS.map((s, i) => (
           <li key={s.id}>
             <button type="button" className="step-link" aria-current={step === s.id ? "step" : undefined} onClick={() => go(s.id)}
@@ -134,13 +93,21 @@ export function PlaceStrip({ place, data, onChange, recomputing }: { place: Plac
   const { t } = useLang();
   const ns = (v: number, p: string, n: string) => `${Math.abs(v).toFixed(2)}°${v >= 0 ? p : n}`;
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-5">
-      <span className="inline-flex items-center gap-2 font-semibold"><Icon name="pin" size={17} />{t(place.name)}</span>
-      <span className="small muted">{t(place.subtitle)}{place.country && !t(place.subtitle).includes(place.country) ? `, ${place.country}` : ""}</span>
-      <span className="small faint num">{ns(place.lat, "N", "S")} {ns(place.lon, "E", "W")}{data ? `, ${fmt(data.terrain?.elevation ?? data.elevation)} m` : ""}</span>
-      <span aria-live="polite" className="small faint">{recomputing ? t({ en: "Updating…", am: "በማዘመን ላይ…" }) : ""}</span>
-      <span className="flex-1" />
-      <button type="button" className="btn btn-ghost !min-h-[38px] !px-4 small" onClick={onChange}>{t({ en: "Change place", am: "ቦታ ቀይር" })}</button>
-    </div>
+    <section className="farm-banner on-image" aria-label={t(place.name)}>
+      <SatStrip lat={place.lat} lon={place.lon} zoom={13} halfWidth={1100} halfHeight={130} />
+      <div className="farm-banner-scrim" aria-hidden />
+      <div className="relative mx-auto flex h-full max-w-[1440px] flex-wrap items-end gap-x-6 gap-y-3 px-4 pb-5 sm:px-6 lg:px-10">
+        <div className="min-w-0 flex-1">
+          <p className="eyebrow">{place.showcase ? t({ en: "Your farm", am: "ማሳዎ" }) : t({ en: "Your point", am: "የመረጡት ቦታ" })}</p>
+          <h2 className="display mt-1 text-[30px] leading-none sm:text-[40px]">{t(place.name)}</h2>
+          <p className="mt-2 small" style={{ color: "var(--ink-2)" }}>
+            {t(place.subtitle)}{place.country && !t(place.subtitle).includes(place.country) ? `, ${place.country}` : ""}
+            <span className="num" style={{ color: "var(--ink-3)" }}>{"  ·  "}{ns(place.lat, "N", "S")} {ns(place.lon, "E", "W")}{data ? `  ·  ${fmt(data.terrain?.elevation ?? data.elevation)} m` : ""}</span>
+          </p>
+        </div>
+        <span aria-live="polite" className="small" style={{ color: "var(--ink-2)" }}>{recomputing ? t({ en: "Updating…", am: "በማዘመን ላይ…" }) : ""}</span>
+        <button type="button" className="glass-btn" onClick={onChange}><Icon name="globe" size={16} />{t({ en: "Change place", am: "ቦታ ቀይር" })}</button>
+      </div>
+    </section>
   );
 }
