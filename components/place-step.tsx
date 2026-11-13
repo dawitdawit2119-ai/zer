@@ -2,7 +2,8 @@
 import { useState } from "react";
 import type { Place, PlaceMetrics } from "@/lib/contracts";
 import { useLang } from "./lang";
-import { WorldMap, LayerLegend, LAYERS, type LayerId } from "./world-map";
+import { LayerLegend, LAYERS, type LayerId } from "./map-layers";
+import { SatelliteMap } from "./satellite-map";
 import { LiveLoading } from "./live-loading";
 import { RotationChips, Icon } from "./ui";
 import type { LiveJob } from "./zer-app";
@@ -57,7 +58,7 @@ export function PlaceStep({ place, places, metrics, layer, setLayer, onPickPlace
       </div>
 
       <div className="space-y-3">
-        <WorldMap places={places} selectedId={place.id} metrics={metrics} layer={layer} pending={pending}
+        <SatelliteMap places={places} selectedId={place.id} metrics={metrics} layer={layer} pending={pending}
           onPickPlace={(p) => { setPending(null); onPickPlace(p); }} onPickPoint={(lat, lon) => setPending({ lat, lon })} focusRequest={focus} />
 
         {/* layers */}

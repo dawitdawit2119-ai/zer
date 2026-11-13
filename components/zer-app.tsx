@@ -16,7 +16,7 @@ import { ModelStep } from "./model-step";
 import { AskStep } from "./ask";
 import { SourcesStep } from "./sources-step";
 import { WaitingForData } from "./live-loading";
-import type { LayerId } from "./world-map";
+import type { LayerId } from "./map-layers";
 
 const DEFAULT_PRIORITIES: Priorities = { food: 3, income: 2, soil: 2, water: 1, cost: 2, forage: 1 };
 const BASE_SCENARIO: Scenario = { rainFactor: 1, tempDelta: 0 };

@@ -1,5 +1,5 @@
 // Shared contract between the engine (lib/analyze.ts), the data layer
-// (lib/places.ts, app/api/climate, lib/world-map.ts) and the UI (components/).
+// (lib/places.ts, app/api/climate) and the UI (components/).
 // Change it only by agreement: every side builds against these types.
 import type { L } from "./i18n.ts";
 
@@ -136,4 +136,3 @@ export type PlaceMetrics = {
 //                                 export function placeMetrics(place: Place, data: LocationData): PlaceMetrics
 // Crop table in lib/crops.ts:      export const CROPS: Crop[]; export const CROP: Record<string, Crop>  (Crop has at least id, name: L, fixesNitrogen, family)
 // Places in lib/places.ts:         export const PLACES: Place[]; export function livePlace(lat, lon, country?): Place
-// World map in lib/world-map.ts:   export const WORLD: { width; height; countries: { name: string; code: string; d: string }[] }; export function project(lat, lon): [x, y]; export function unproject(x, y): [lat, lon]
