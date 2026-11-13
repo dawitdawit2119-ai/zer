@@ -1,0 +1,350 @@
+{
+ "source": "NASA MODIS MOD13Q1 v061 NDVI, 250 m 16-day, via ORNL DAAC; median of ~2 km square",
+ "sites": {
+  "south-wollo": {
+   "curve": [
+    0.37,
+    0.37,
+    0.33,
+    0.345,
+    0.336,
+    0.334,
+    0.353,
+    0.404,
+    0.418,
+    0.412,
+    0.409,
+    0.377,
+    0.457,
+    0.402,
+    0.5,
+    0.504,
+    0.466,
+    0.481,
+    0.473,
+    0.431,
+    0.376,
+    0.373,
+    0.326
+   ],
+   "peaks": [
+    {
+     "year": 2016,
+     "peak": 0.519
+    },
+    {
+     "year": 2017,
+     "peak": 0.523
+    },
+    {
+     "year": 2018,
+     "peak": null
+    },
+    {
+     "year": 2019,
+     "peak": null
+    },
+    {
+     "year": 2020,
+     "peak": null
+    },
+    {
+     "year": 2021,
+     "peak": null
+    },
+    {
+     "year": 2022,
+     "peak": null
+    },
+    {
+     "year": 2023,
+     "peak": null
+    },
+    {
+     "year": 2024,
+     "peak": null
+    },
+    {
+     "year": 2025,
+     "peak": null
+    }
+   ]
+  },
+  "north-shewa": {
+   "curve": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "peaks": [
+    {
+     "year": 2016,
+     "peak": null
+    },
+    {
+     "year": 2017,
+     "peak": null
+    },
+    {
+     "year": 2018,
+     "peak": null
+    },
+    {
+     "year": 2019,
+     "peak": null
+    },
+    {
+     "year": 2020,
+     "peak": null
+    },
+    {
+     "year": 2021,
+     "peak": null
+    },
+    {
+     "year": 2022,
+     "peak": null
+    },
+    {
+     "year": 2023,
+     "peak": null
+    },
+    {
+     "year": 2024,
+     "peak": null
+    },
+    {
+     "year": 2025,
+     "peak": null
+    }
+   ]
+  },
+  "bale": {
+   "curve": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "peaks": [
+    {
+     "year": 2016,
+     "peak": null
+    },
+    {
+     "year": 2017,
+     "peak": null
+    },
+    {
+     "year": 2018,
+     "peak": null
+    },
+    {
+     "year": 2019,
+     "peak": null
+    },
+    {
+     "year": 2020,
+     "peak": null
+    },
+    {
+     "year": 2021,
+     "peak": null
+    },
+    {
+     "year": 2022,
+     "peak": null
+    },
+    {
+     "year": 2023,
+     "peak": null
+    },
+    {
+     "year": 2024,
+     "peak": null
+    },
+    {
+     "year": 2025,
+     "peak": null
+    }
+   ]
+  },
+  "east-gojjam": {
+   "curve": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "peaks": [
+    {
+     "year": 2016,
+     "peak": null
+    },
+    {
+     "year": 2017,
+     "peak": null
+    },
+    {
+     "year": 2018,
+     "peak": null
+    },
+    {
+     "year": 2019,
+     "peak": null
+    },
+    {
+     "year": 2020,
+     "peak": null
+    },
+    {
+     "year": 2021,
+     "peak": null
+    },
+    {
+     "year": 2022,
+     "peak": null
+    },
+    {
+     "year": 2023,
+     "peak": null
+    },
+    {
+     "year": 2024,
+     "peak": null
+    },
+    {
+     "year": 2025,
+     "peak": null
+    }
+   ]
+  },
+  "south-tigray": {
+   "curve": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "peaks": [
+    {
+     "year": 2016,
+     "peak": null
+    },
+    {
+     "year": 2017,
+     "peak": null
+    },
+    {
+     "year": 2018,
+     "peak": null
+    },
+    {
+     "year": 2019,
+     "peak": null
+    },
+    {
+     "year": 2020,
+     "peak": null
+    },
+    {
+     "year": 2021,
+     "peak": null
+    },
+    {
+     "year": 2022,
+     "peak": null
+    },
+    {
+     "year": 2023,
+     "peak": null
+    },
+    {
+     "year": 2024,
+     "peak": null
+    },
+    {
+     "year": 2025,
+     "peak": null
+    }
+   ]
+  }
+ }
+}
