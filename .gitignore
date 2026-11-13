@@ -42,3 +42,6 @@ next-env.d.ts
 
 # allow the example env file (no secrets in it)
 !.env.example
+
+# live NASA POWER lookups cached by app/api/climate
+/.cache/
