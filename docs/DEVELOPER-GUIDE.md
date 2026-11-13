@@ -1,30 +1,22 @@
 # Zer · ዘር — Developer Guide
 
-For a developer joining the project. This describes the code **already pushed** to GitLab, branch **`zer-app`** (commit `ae3224e`, plus one local commit `fa4e90e` with MODIS data that will be pushed next). At the end there's a short note on what's being built now.
+For a developer joining the project. Covers the code on GitLab branch **`zer-app`**.
 
 ---
 
 ## 1. What Zer is
 
-Our entry for **NASA Space Apps Challenge 2026**, challenge **"Field Shift: Adapting Farms with NASA Data"**: a decision-support tool that helps farmers explore crop rotations that protect soil and cope with changing weather and water.
+Our entry for **NASA Space Apps Challenge 2026**, challenge **"Field Shift: Adapting Farms with NASA Data"**. NASA asks for a tool that turns Earth observations into help for choosing crop rotations: compare rotations, reveal trade-offs, understand risks, make uncertainty visible, and optionally an SI model, an interactive map or a decision-support tool.
 
-Zer takes **25 years of NASA data (2001–2025)** for a place and:
-
-1. shows how the rains, frost, heat and heavy storms have changed there;
-2. tests every crop against every one of those 25 seasons (enough water? frost or heat at flowering?);
-3. scores the farmer's **current rotation** and suggests **two better ones**, with plain explanations: *why, evidence, benefits, what we don't know, risks to check locally*;
-4. answers questions in **Amharic or English** through an AI chat that may only use the computed numbers.
-
-It works **offline** (installable web app) because farmers and Development Agents are often without signal. Right now it covers **5 Ethiopian areas**.
+Zer does all of these for **any farm on Earth**, with **Ethiopia in depth** (Amharic UI, Ethiopian seasons Belg/Kiremt, Ethiopian calendar, Ethiopian field studies). It runs **offline** after one visit.
 
 ---
 
 ## 2. Repo and branch
 
-- GitLab: `https://gitlab.com/biniambeza544/nasa-hackathon`
-- Our code is on branch **`zer-app`**. `main` is protected and holds only GitLab's initial commit.
-- To bring it into `main`: open a merge request from `zer-app` → `main` and merge it (Maintainer role needed).
-- Commits are small and per feature: run `git log --oneline` to see the build-up.
+- GitLab: `https://gitlab.com/biniambeza544/nasa-hackathon`, branch **`zer-app`**.
+- `main` is protected. Merge `zer-app` → `main` through a merge request (Maintainer role).
+- Commits are small and per feature: `git log --oneline` shows the build-up.
 
 ---
 
@@ -34,173 +26,160 @@ Requirements: **Node 24**, npm.
 
 ```bash
 git clone -b zer-app https://gitlab.com/biniambeza544/nasa-hackathon.git zer
-cd zer
-npm install
-cp .env.example .env.local      # then put your OpenRouter key in it (only needed for the AI chat)
-npm run dev                     # http://localhost:3000
+cd zer && npm install
+cp .env.example .env.local     # OPENROUTER_API_KEY=... for "Ask Zer" (optional)
+npm run dev                    # http://localhost:3000
 ```
 
-`.env.local`:
-
-```
-OPENROUTER_API_KEY=...            # https://openrouter.ai/keys
-OPENROUTER_MODEL=anthropic/claude-sonnet-5.5   # optional, any id from openrouter.ai/models
-```
-
-Without a key, everything works except "Ask Zer", which then shows a "not set up" message.
-
-Production check: `npx next build && npx next start`. The service worker (offline mode) only registers in production builds.
-
-> ⚠️ **Next.js 16.4.2** has changes from older versions. Before using an unfamiliar Next API, read its guide in `node_modules/next/dist/docs/` (see `AGENTS.md`).
+- Production check: `npx next build && npx next start`. The service worker only registers in production.
+- **No internet needed to build or run**: fonts are self-hosted in `app/fonts/` and showcase data ships in `public/data/`. Only live map points (`/api/climate`) and Ask Zer (`/api/ask`) need the network.
+- ⚠️ **Next.js 16.4.2:** read the guide in `node_modules/next/dist/docs/` before using an unfamiliar Next API (see `AGENTS.md`).
+- If the dev server ever serves stale CSS or loops: stop it, delete `.next/dev`, start again.
 
 ---
 
-## 4. Folder map
+## 4. Architecture at a glance
+
+```
+             public/data/<place>.json  (showcase farms: IMERG + POWER + SRTM + MODIS)
+             /api/climate?lat&lon      (any point: NASA POWER, cached)
+                          │  LocationData
+                          ▼
+   UI (components/)  ──► analyze(input) in lib/analyze.ts ──► Analysis
+     farm inputs          seasons, crop outcomes per year,      climate summary, crops,
+     what-if sliders      rotation search, scores, ranges,      3 strategies (+replay,
+                          confidence, trade-offs, text,         ranges, confidence,
+                          SI model, AI fact sheet               trade-offs, text), model
+```
+
+**`lib/contracts.ts` is the shared contract.** It holds all types passed between data, engine and UI. Change it deliberately.
+
+---
+
+## 5. Folder map
 
 ```
 app/
-  layout.tsx            root HTML, metadata, icons
-  page.tsx              renders <ZerApp/>
-  globals.css           colour tokens (light + dark), Ethiopic font stack
-  manifest.ts           PWA manifest
-  api/ask/route.ts      "Ask Zer" AI chat (OpenRouter, streaming)
+  layout.tsx, globals.css   fonts (local), design tokens (light "field day" / dark "orbit night")
+  page.tsx                  renders <ZerApp/>
+  manifest.ts               PWA manifest
+  fonts/                    Fraunces, Hanken Grotesk, Noto Sans/Serif Ethiopic (variable woff2, OFL)
+  api/ask/route.ts          Ask Zer: OpenRouter, streamed, grounded in factsForAI
+  api/climate/route.ts      LocationData for any lat/lon from NASA POWER (+ disk cache .cache/power/)
 components/
-  zer-app.tsx           the whole app: 5 steps (Farm → Climate → Calendar → Compare → Sources)
-  charts.tsx            hand-made SVG charts (onset dots, season rain, field calendar, greenness, score bars)
-  ask.tsx               chat panel + "Listen" read-aloud button
-  offline.tsx           service-worker registration + online/offline hook
+  zer-app.tsx               app shell: state, data loading, debounced analyze()
+  data-source.ts            the ONE place the UI imports engine/crops/places/map from
+  site-header.tsx           hero, language/theme toggles, step navigation
+  place-step.tsx, world-map.tsx, live-loading.tsx   step 1: world map, layers, live points
+  farm-step.tsx             step 2
+  climate-step.tsx          step 3
+  calendar-step.tsx         step 4
+  compare-step.tsx          step 5: strategies, ranges, confidence, trade-offs, what-if
+  replay.tsx                step 6: Season Replay
+  model-step.tsx            step 7: SI model
+  ask.tsx                   step 8: Ask Zer + "Listen" (speech)
+  sources-step.tsx          data & sources
+  charts.tsx, ui.tsx, lang.tsx   SVG charts, shared controls, useLang() (t(), Ethiopian dates)
+  offline.tsx               service-worker registration + online/offline hook
 lib/
-  climate.ts            climate maths (pure functions)
-  crops.ts              crop table (9 Ethiopian crops, EN + AM)
-  sites.ts              the 5 example areas
-  rotation.ts           crop fit over 25 seasons + rotation scoring + suggestions
-  explain.ts            why / evidence / benefits / gaps / risks text (EN + AM)
-  facts.ts              fact sheet sent to the AI
-  i18n.ts               tr(lang, {en, am}), Ethiopian month/date helpers
-  ethiopia-map.ts       generated SVG paths of Ethiopia's regions
-  terrain.json          SRTM slope/elevation per area (generated)
-  ndvi.json             MODIS greenness per area (generated)
+  contracts.ts              shared types
+  analyze.ts                analyze(), placeMetrics(), siModel()
+  climate.ts                ET0, soil-water balance, onset, WRSI, season detection, stats
+  crops.ts                  19 crops worldwide, temperature envelopes, EN + AM names
+  rotation.ts               crop outcomes per year, rotation search and scoring
+  explain.ts                why / evidence / benefits / gaps / risks (EN + AM)
+  facts.ts                  fact sheet for the AI
+  si-model.ts / .json       fitted SI model (generated by scripts/fit-model.ts)
+  places.ts                 11 showcase places + livePlace()
+  world-map.ts              Natural Earth countries, Equal Earth projection (generated)
+  ethiopia-map.ts           Ethiopian regions (generated)
+  terrain.json, ndvi.json   SRTM / MODIS summaries per place (generated)
+  i18n.ts                   tr(lang, {en, am}), Ethiopian calendar helpers
 public/
-  data/<area>.json      daily NASA series per area (generated, ~180 KB each)
-  sw.js                 service worker
-  icon-*.png            app icons (generated)
-scripts/                data download/build scripts (run by hand, see §5)
+  data/<place>.json         daily NASA series per showcase place (~140 KB each)
+  sw.js                     service worker
+scripts/                    data pipeline + checks (see §6, §7)
 ```
 
 ---
 
-## 5. Data pipeline
+## 6. Data pipeline
 
-All NASA data is **downloaded once and shipped inside the app** (`public/data`, `lib/*.json`), so the app needs no internet at runtime and the demo can't fail on bad wifi.
+Everything for the **11 showcase places** is downloaded once and shipped. Places are defined in `lib/places.ts`, and the scripts read that list (`scripts/places.mjs`). `SITE=id,id` limits a run to some places. All scripts are **resume-safe** because the network here drops often.
 
-| Source | What | Script | Login |
+| Step | Script | Source | Login |
 |---|---|---|---|
-| **NASA POWER** daily point API | temperature max/min (+ model rain, kept for comparison) | `scripts/fetch-power.mjs` | none |
-| **GPM IMERG v07** via Giovanni time-series API | **daily satellite rainfall**: Final run to 2025-09-30, Late run for Oct–Dec 2025 | `scripts/fetch-imerg.mjs` (`PRODUCT=GPM_3IMERGDL_07` for Late) | Earthdata token |
-| **SRTM GL3** (~90 m), LP DAAC | ground elevation + slope shares in an ~11 km box | `scripts/fetch-srtm.mjs` | Earthdata token |
-| **MODIS MOD13Q1 NDVI**, ORNL DAAC REST | greenness every 16 days, 2016–2025, median of a ~2 km square | `scripts/fetch-ndvi.mjs` | none |
-| geoBoundaries ETH ADM1 (CC BY 4.0) | region borders for the map | `scripts/build-map.mjs` | none |
+| Temperature (+ model rain) | `fetch-power.mjs <dir>` | NASA POWER daily point API | none |
+| Satellite rain | `fetch-imerg.mjs <dir>` (`PRODUCT=GPM_3IMERGDL_07 … 2025-09-25 2025-12-31` for the Late run) | GPM IMERG v07 via Giovanni time-series API | Earthdata token |
+| Terrain | `fetch-srtm.mjs <dir>` | SRTM GL3, LP DAAC | Earthdata token |
+| Greenness | `fetch-ndvi.mjs <dir>` | MODIS MOD13Q1 NDVI, ORNL DAAC | none |
+| Merge | `build-data.mjs <power> <imerg> <imergLate>` | → `public/data/<place>.json` (LocationData) | — |
+| World map | `build-world-map.mjs <ne_110m_admin_0_countries.geojson>` | Natural Earth | none |
+| SI model | `node scripts/fit-model.ts` | reads `public/data/*.json` | — |
+| Icons | `make-icons.mjs` | — | — |
 
-`scripts/build-data.mjs <powerDir> <imergFinalDir> <imergLateDir>` merges POWER + IMERG into `public/data/<area>.json`:
-
-```jsonc
-{ "start": "2001-01-01", "lat": .., "lon": .., "elevation": ..,
-  "rain": [...],        // mm/day, IMERG (index 0 = start date)
-  "rainModel": [...],   // mm/day, NASA POWER model rain (comparison only)
-  "tmax": [...], "tmin": [...], "soilWet": [...],
-  "rainSource": "...", "source": "..." }
-```
-
-**Earthdata token:** create a free account at urs.earthdata.nasa.gov, authorise "NASA GESDISC DATA ARCHIVE" under Applications, generate a token, and save it **only** in `~/.earthdata-token`. Scripts read it from there. **Never commit it, print it or paste it anywhere.**
-
-**Why IMERG and not POWER for rain:** we tested both. POWER's rain comes from a weather model (MERRA-2) that drizzles nearly every day. It hid dry spells and showed Belg rain *rising* everywhere, which contradicts Ethiopian studies. IMERG (satellite, ~11 km) gives real dry days and realistic totals (East Gojjam: 1,184 mm/yr vs POWER's 1,784). The app shows this comparison on the Climate screen. That's our answer to the challenge's "satellite vs ground measurements" question.
-
-The network here drops often, so every script is **resume-safe**: it skips what's already downloaded. Re-run it until it completes.
+- **Earthdata token:** free account at urs.earthdata.nasa.gov, authorise "NASA GESDISC DATA ARCHIVE", generate a token, save it **only** in `~/.earthdata-token`. Never commit, print or paste it.
+- On this Windows network, Node's `fetch` sometimes times out connecting to LP DAAC. Downloading the SRTM zips with `curl -L --connect-timeout 60` into the cache folder works, and the script then reads them.
+- From Git Bash, pass paths to node as `C:/…`, not `/c/…`.
+- **Why IMERG for rain:** NASA POWER's rain is a model (MERRA-2) that drizzles almost daily, hides dry spells and was ~600 mm/yr too wet in East Gojjam. The Climate screen shows the comparison. Live points only have POWER rain, so their confidence is lower and the app says so.
 
 ---
 
-## 6. The engine (lib/)
+## 7. The engine
 
-Everything is **deterministic**. The AI never produces numbers.
+All analysis is **deterministic** and runs **in the browser** (well under 150 ms; slider changes only re-score). The AI never produces numbers.
 
-**`climate.ts`**
-- **Season start (onset):** first day with ≥ 20 mm in 3 days, the day itself wet, and no 7-day dry spell in the next 30 days (the rule used in Ethiopian onset studies). Belg searched Feb 1–Apr 30, Kiremt Jun 1–Aug 31.
-- **Reference evapotranspiration:** Hargreaves–Samani (FAO-56 radiation formula).
-- **Soil-water bucket:** capacity by soil (black clay 150 mm, red 100, light 60). Plants use full ET0 while the bucket is over half full, less below that.
-- **WRSI** (FAO / FEWS NET water satisfaction index) over a crop's cycle with a simple crop-coefficient curve. **< 50 = failed**, ≥ 80 = good.
-- Yearly stats: onsets, season rain, dry spells, heavy-rain days (≥ 20 mm), frost nights (Tmin ≤ 2 °C), hot days (Tmax ≥ 30 °C), growing-season length. Trends use least squares + Pearson r.
-- `applyScenario()` applies the "what if" sliders (rain %, +°C) to every day before any analysis.
+- **Seasons** (`climate.ts`): from the monthly climate, decide what limits growth:
+  - **Rain-limited** (tropics): runs of months with rain ≥ ½ evaporative demand. Up to 2 seasons, and windows that cross Dec→Jan work. Yearly onset = first day with ≥ 20 mm over 3 days, the day wet, and no 7-day dry spell in the next 30.
+  - **Frost-limited** (temperate): last spring frost to first autumn frost.
+  - **Ethiopia:** keeps **Kiremt** (Jun–Sep) and **Belg** (Feb–May) with Amharic names.
+- **Water:** Hargreaves ET0, a daily soil-water balance, and the **WRSI** water-satisfaction index (FAO / FEWS NET). WRSI < 50 = failed, ≥ 80 = good.
+- **Crops** (`crops.ts`): 19 crops with temperature envelopes (not altitude), frost and heat tolerance, thermal-time cycle length, water need, N-fixing, roots, cover, and food/market/forage ratings. Each crop is sown at the best time for the place: rain onset, after the last frost, autumn (winter cereals), or end of rains on stored water.
+- **Per-year outcomes** for every crop: good / weak / failed with a reason (no rain, water, frost, heat, season too short). Irrigation removes water failure but still counts water use.
+- **Rotations** (`rotation.ts`): one main crop per year. The engine searches all suitable 3-year rotations and keeps the current one plus the two best clearly-different alternatives. Rules:
+  - change crop family each year;
+  - never two legumes in a row;
+  - keep a staple;
+  - a legume before a nitrogen-hungry cereal saves fertilizer.
 
-**`crops.ts`:** 9 crops (teff, wheat, barley, maize, sorghum, chickpea, faba bean, field pea, lentil) with cycle length, water need, altitude range, frost/heat/waterlogging tolerance, N-fixing, roots, soil cover, food/market/forage ratings, and notes in EN + AM. **These are general Ethiopian values that should be checked with local experts (EIAR / DA).**
-
-**`rotation.ts`**
-- `cropFit()`: for each year, sow at the Kiremt onset (residual-moisture crops like chickpea/lentil on Sep 1), then count failures: no onset, water (WRSI < 50), frost at flowering, heat at flowering. Altitude outside range = unsuitable.
-- `scoreRotation()`: 9 scores (survives climate, soil health, fertilizer saving, pest/disease break, water saving, food, income, animal feed, erosion protection), combined with the farmer's priority weights. Steep fields weight erosion more.
-- `suggest()`: tries every 3-year rotation of suitable crops and keeps the two best **clearly different** ones. Agronomy rules: change crop family every year, never two legumes in a row (shared root diseases), always keep a staple cereal, and a legume should come before a nitrogen-hungry cereal (wheat/maize).
-
-**`explain.ts`:** the five sections NASA asks for, generated from the numbers, in both languages, with Ethiopian study citations (faba bean → wheat +2,196 kg/ha, PMC10245104; teff–legume soil carbon, Univ. Bern; teff monocropping, FAO AGRIS).
-
----
-
-## 7. The UI (components/)
-
-One client component, `zer-app.tsx`, with 5 steps:
-
-1. **Your farm:** map (5 areas), soil, field slope (pre-set from SRTM), current 3-year rotation, priority sliders.
-2. **Your climate:** season-start dots + trend lines, season rain bars, risk numbers, erosion card, MODIS greenness card, satellite-vs-model table.
-3. **Field calendar:** Ethiopian months, when each crop is in the field and when it's bare, plus the MODIS greenness curve.
-4. **Compare rotations:** current vs Option A vs Option B, score bars, the five sections, "what if" sliders, and the **Ask Zer** chat.
-5. **Data & sources.**
-
-Analysis runs in the browser with `useMemo` on every input change. Charts are plain SVG, so there are no chart libraries.
+  A **cover crop** toggle and the **field slope** shift soil and erosion weights.
+- **Uncertainty:** each strategy has 10/50/90th-percentile **ranges** over the 25 years, and a **confidence** level (high/medium/low) with reasons: satellite vs model rain, live point vs showcase, how variable outcomes are, and crops near their limits.
+- **Trade-offs:** gains and costs against the current rotation, in plain words.
+- **Season Replay:** each strategy is replayed over every real year (2001–2025).
+- **SI model** (`si-model.ts`, fitted by `scripts/fit-model.ts`): least squares on within-place anomalies. It predicts a year's peak MODIS greenness from season rain, onset delay, heat, dry spell and frost. It is fitted on 105 site-seasons from 11 places, and the fit is **weak** (r² ≈ 0.12, leave-one-place-out < 0). The app says this plainly, so don't oversell it.
+- **Check everything:** `node scripts/check-engine.ts` (filter with `SITE=a,b`, add `FACTS=1` to print the AI fact sheet).
 
 ---
 
-## 8. AI chat (`app/api/ask/route.ts`)
+## 8. AI chat
 
-- Calls **OpenRouter** (`/api/v1/chat/completions`, streamed) with the model from `OPENROUTER_MODEL`.
-- The client sends `{ lang, question, facts, history }`. `facts` is the fact sheet from `lib/facts.ts`.
-- The system prompt makes the model use **only those facts**, keep answers short and simple, never promise yields or prices, and send people to their Development Agent for anything not covered.
-- Clear messages for missing key (503), bad key (401), no credit (402), rate limit (429), bad model (400/404), and no internet.
+`app/api/ask/route.ts` calls **OpenRouter** (`OPENROUTER_API_KEY`, optional `OPENROUTER_MODEL`, default `anthropic/claude-sonnet-5.5`). The client sends `analysis.factsForAI`. The system prompt restricts answers to those facts: short and simple, no promised yields or prices, and it points people to their extension officer. The route returns clear messages for a missing key, bad key, no credit, rate limit, bad model or offline.
 
 ---
 
 ## 9. Offline / PWA
 
-- `public/sw.js` precaches the page, icons and all `public/data` files. Navigations are network-first with a cached fallback; assets and data are cache-first. `/api/*` is never cached.
-- On first load the page sends the URLs of the JS/CSS it already loaded to the service worker, so **one visit is enough** to work offline afterwards.
-- `next.config.ts` serves `sw.js` with `no-cache` so phones always get the newest worker. **Bump `VERSION` in `sw.js` whenever cached files change.**
+`public/sw.js` (bump `VERSION` when cached files change) precaches the page, icons and all 11 showcase data files:
+- `/api/climate`: network-first, with a lasting cache, so a farm looked up once also works offline.
+- `/api/ask`: always network.
+- First visit: the page hands its loaded JS/CSS URLs to the worker, so **one visit is enough** to work offline.
 
 ---
 
 ## 10. Conventions and gotchas
 
-- **Bilingual everywhere:** every visible string is `{ en, am }` passed through `tr(lang, …)` / `t(…)`. English is the default and the toggle is in the header. In Amharic, dates use the Ethiopian calendar.
-- **Imports in `lib/` keep the `.ts` extension** (`allowImportingTsExtensions`), so the engine also runs under plain `node` for quick checks: `node some-check.ts`.
-- **Windows + PowerShell 5.1 corrupts UTF-8** (Amharic) when reading or writing with `Get-Content` / `Set-Content`. Edit those files in your editor or with Node.
-- **No secrets in git:** `.env*` is ignored except `.env.example`. The Earthdata token lives in your home folder only.
-- **Colours** are CSS variables in `globals.css` with a dark-mode variant. Don't hard-code hex values in components.
+- **Bilingual:** every visible string is `{ en, am }` through `t()` from `useLang()`. In Amharic, dates use the Ethiopian calendar.
+- **`lib/` imports keep the `.ts` extension** so the engine runs under plain `node` for checks.
+- **PowerShell 5.1 corrupts UTF-8** (Amharic) with `Get-Content`/`Set-Content`. Use your editor or Node.
+- **Design tokens** live in `app/globals.css` (light + dark). Don't hard-code colours. Status colours always come with ✓ ~ × marks, never colour alone.
+- **No secrets in git:** `.env*` is ignored except `.env.example`, `.cache/` is ignored, and the Earthdata token stays in your home folder.
 
 ---
 
-## 11. Known limits
+## 11. Known limits / next steps
 
-- Weather grids: ~11 km for rain, ~50 km for temperature. A hillside or valley can differ.
-- Crop values are general. Local varieties differ.
-- Market ratings are national, not local prices.
-- MODIS for Southern Tigray is missing some years (download kept failing). Re-run `fetch-ndvi.mjs`.
-- Not yet used: NASA SMAP soil moisture; Ethiopian ENACTS station rainfall (needs an IRI account) for ground validation.
-
----
-
-## 12. In progress (not pushed yet)
-
-The next version is being built now on the same branch:
-
-- **Global:** any point on Earth (live NASA POWER through a new `/api/climate` route), a world map, ~6 showcase farms on other continents (Nebraska, Punjab, Western Kenya, Mato Grosso, Sahel, Castilla), and a global crop table.
-- **Season Replay:** "if you had farmed this way since 2001…", year by year.
-- **Uncertainty ranges, confidence labels and trade-off views.**
-- A small **SI model** (season climate → crop greenness) with honest accuracy figures.
-- A full **premium redesign**.
-
-The shared types for that work are in `lib/contracts.ts`. When it lands, this guide will be updated.
+- One main crop per year (double cropping simplified).
+- Crop parameters are general, not variety-specific.
+- Live points: rain is model-based (POWER), with no terrain or greenness.
+- Not used yet: NASA SMAP soil moisture; ENACTS station data for ground validation.
+- Amharic wording (new crop and season names) needs a native speaker's review.
