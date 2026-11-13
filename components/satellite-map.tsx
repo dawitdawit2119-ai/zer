@@ -86,11 +86,16 @@ async function clearestPass(lat: number, lon: number, target: string, signal: Ab
   return best;
 }
 
-export function SatelliteMap({ places, selectedId, metrics, layer, pending, onPickPlace, onPickPoint, focusRequest }: {
+export function SatelliteMap({ places, selectedId, metrics, layer, pending, onPickPlace, onPickPoint, focusRequest, className = "", children, panelExtra }: {
   places: Place[]; selectedId: string | null; metrics: Record<string, PlaceMetrics>; layer: LayerId;
   pending: { lat: number; lon: number } | null;
   onPickPlace: (p: Place) => void; onPickPoint: (lat: number, lon: number) => void;
   focusRequest?: { key: number; lat: number; lon: number; zoom: number } | null;
+  className?: string;
+  /** overlays drawn above the imagery (headline, farm card...); mark interactive ones with data-ui */
+  children?: React.ReactNode;
+  /** extra controls shown at the bottom of the imagery panel */
+  panelExtra?: React.ReactNode;
 }) {
   const { t, lang } = useLang();
   const wrap = useRef<HTMLDivElement>(null);
@@ -102,12 +107,13 @@ export function SatelliteMap({ places, selectedId, metrics, layer, pending, onPi
   const gesture = useRef<{ moved: boolean; start?: { x: number; y: number }; pinch?: number }>({ moved: false });
   const [dragging, setDragging] = useState(false);
   const [flying, setFlying] = useState(false);
+  const [wheelHint, setWheelHint] = useState(false);
 
   // imagery controls
   const thisYear = new Date().getUTCFullYear();
   const [mode, setMode] = useState<ImageryMode>("clear");
   const [green, setGreen] = useState(false);
-  const [showLabels, setShowLabels] = useState(true);
+  const [showLabels, setShowLabels] = useState(false);
   const [year, setYear] = useState(thisYear - 1);
   const [month, setMonth] = useState(9);
   const target = `${year}-${String(month).padStart(2, "0")}-15`;
@@ -115,7 +121,13 @@ export function SatelliteMap({ places, selectedId, metrics, layer, pending, onPi
 
   useLayoutEffect(() => {
     const el = wrap.current; if (!el) return;
-    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
+    let first = true;
+    const ro = new ResizeObserver(([e]) => {
+      const w = e.contentRect.width, h = e.contentRect.height;
+      setSize({ w, h });
+      // open on the whole Earth filling the width, Africa and Europe in view
+      if (first && w > 0) { first = false; setView({ x: mx(w > 900 ? -8 : 22), y: my(14), z: Math.max(Math.log2(h / TILE), Math.log2(w / TILE) + 0.12) }); }
+    });
     ro.observe(el); return () => ro.disconnect();
   }, []);
 
@@ -176,11 +188,17 @@ export function SatelliteMap({ places, selectedId, metrics, layer, pending, onPi
 
   useEffect(() => {
     const el = wrap.current; if (!el) return;
+    let hintTimer: ReturnType<typeof setTimeout> | undefined;
     const onWheel = (e: WheelEvent) => {
+      // plain scrolling scrolls the page; Ctrl/Cmd + scroll (and trackpad pinch) zooms
+      if (!e.ctrlKey && !e.metaKey) {
+        setWheelHint(true); clearTimeout(hintTimer); hintTimer = setTimeout(() => setWheelHint(false), 1400);
+        return;
+      }
       e.preventDefault();
       stopFlight();
       const { sx, sy } = local(e.clientX, e.clientY);
-      zoomAround(sx, sy, -e.deltaY * 0.0028);
+      zoomAround(sx, sy, -e.deltaY * 0.012);
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
@@ -307,66 +325,73 @@ export function SatelliteMap({ places, selectedId, metrics, layer, pending, onPi
   const fmtDate = (d: string) => { const [y, m, dd] = d.split("-"); return `${+dd} ${months[+m - 1]} ${y}`; };
 
   let caption: string;
-  if (!dateMode) caption = view.z >= 6 ? t({ en: "Satellite photo of today's land", am: "የዛሬው መሬት የሳተላይት ፎቶ" }) : t({ en: "NASA Blue Marble", am: "የናሳ ብሉ ማርብል" });
-  else if (view.z < 9) caption = t({ en: `NASA MODIS, ${fmtDate(target)} · zoom in to a field for the 30 m view`, am: `ናሳ MODIS፣ ${fmtDate(target)} · ለ30 ሜ እይታ ወደ ማሳ ያጉሉ` });
-  else if (pass === "searching") caption = t({ en: "Looking for the clearest 30 m satellite pass…", am: "በጣም ጥርት ያለውን የ30 ሜ የሳተላይት ምስል በመፈለግ ላይ…" });
-  else if (pass) caption = t({ en: `${pass.sensor === "L30" ? "NASA/USGS Landsat" : "Sentinel-2"} (NASA HLS, 30 m), ${fmtDate(pass.date)} · clearest pass near your date`, am: `${pass.sensor === "L30" ? "ላንድሳት" : "ሴንቲኔል-2"} (ናሳ HLS፣ 30 ሜ)፣ ${fmtDate(pass.date)} · ከቀንዎ አቅራቢያ ጥርት ያለው` });
+  if (!dateMode) caption = view.z >= 6 ? t({ en: "Satellite photo of the land", am: "የመሬቱ የሳተላይት ፎቶ" }) : t({ en: "NASA Blue Marble", am: "የናሳ ብሉ ማርብል" });
+  else if (view.z < 9) caption = t({ en: `NASA MODIS, ${fmtDate(target)}. Zoom in to a field for 30 m.`, am: `ናሳ MODIS፣ ${fmtDate(target)}። ለ30 ሜ ወደ ማሳ ያጉሉ።` });
+  else if (pass === "searching") caption = t({ en: "Finding the clearest 30 m pass…", am: "ጥርት ያለውን የ30 ሜ ምስል በመፈለግ ላይ…" });
+  else if (pass) caption = t({ en: `${pass.sensor === "L30" ? "Landsat" : "Sentinel-2"} · NASA HLS 30 m · ${fmtDate(pass.date)}`, am: `${pass.sensor === "L30" ? "ላንድሳት" : "ሴንቲኔል-2"} · ናሳ HLS 30 ሜ · ${fmtDate(pass.date)}` });
   else caption = year < 2013
-    ? t({ en: "30 m images start in 2013. Showing NASA MODIS for this date.", am: "የ30 ሜ ምስሎች የሚጀምሩት በ2013 ነው። የዚህ ቀን ናሳ MODIS ይታያል።" })
-    : t({ en: "No clear 30 m pass within 20 days of this date. Try another month.", am: "በዚህ ቀን በ20 ቀን ውስጥ ጥርት ያለ ምስል የለም። ሌላ ወር ይሞክሩ።" });
+    ? t({ en: "30 m images start in 2013; showing NASA MODIS.", am: "የ30 ሜ ምስሎች በ2013 ይጀምራሉ፤ ናሳ MODIS ይታያል።" })
+    : t({ en: "No clear 30 m pass near this date. Try another month.", am: "በዚህ ቀን አቅራቢያ ጥርት ያለ ምስል የለም። ሌላ ወር ይሞክሩ።" });
 
   const scale = Math.round((40075016 * Math.cos((centerLat * Math.PI) / 180)) / W * 100); // metres per 100 px
-  const scaleText = scale >= 1000 ? `${Math.round(scale / 1000)} km` : `${scale} m`;
+  const scaleText = scale >= 1000 ? `${Math.round(scale / 1000).toLocaleString("en-US")} km` : `${scale} m`;
   const labelsOn = view.z < 9;
+  // keep farm labels out from under the headline (left column on wide screens, top band on phones)
+  const inQuiet = (pos: { left: number; top: number }) => size.w >= 1024 ? pos.left < Math.min(560, size.w * 0.4) : pos.top < 300;
 
   return (
-    <div className="space-y-2">
-      <div ref={wrap} tabIndex={0} role="application" onKeyDown={onKey}
-        aria-label={t({ en: "Satellite map. Drag or use arrow keys to move, plus and minus to zoom. Tap any farmland to analyse that point, or choose a showcase farm.", am: "የሳተላይት ካርታ። ለማንቀሳቀስ ይጎትቱ ወይም የቀስት ቁልፎችን ይጠቀሙ፤ ለማጉላት + እና −። ያንን ቦታ ለመተንተን ማንኛውንም የእርሻ መሬት ይንኩ፣ ወይም ምሳሌ እርሻ ይምረጡ።" })}
-        className={`map-wrap sat-map lift aspect-[4/5] sm:aspect-[16/10] lg:aspect-[2.05/1] ${dragging ? "dragging" : ""}`}
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={onClick}>
-        <div className="sat-tiles" aria-hidden>
-          {tiles.map((tl) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={tl.key} src={tl.src} alt="" draggable={false} loading="eager" decoding="async"
-              onError={(e) => { (e.currentTarget as HTMLImageElement).style.visibility = "hidden"; }}
-              style={{ left: tl.left, top: tl.top, width: tl.size + 0.5, height: tl.size + 0.5, zIndex: tl.layer, opacity: tl.opacity }} />
-          ))}
-        </div>
+    <div ref={wrap} tabIndex={0} role="application" onKeyDown={onKey}
+      aria-label={t({ en: "Satellite map. Drag or use arrow keys to move, plus and minus to zoom. Tap any farmland to analyse that point, or choose a showcase farm.", am: "የሳተላይት ካርታ። ለማንቀሳቀስ ይጎትቱ ወይም የቀስት ቁልፎችን ይጠቀሙ፤ ለማጉላት + እና −። ያንን ቦታ ለመተንተን ማንኛውንም የእርሻ መሬት ይንኩ፣ ወይም ምሳሌ እርሻ ይምረጡ።" })}
+      className={`sat-map ${dragging ? "dragging" : ""} ${className}`}
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={onClick}>
+      <div className="sat-tiles" aria-hidden>
+        {tiles.map((tl) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={tl.key} src={tl.src} alt="" draggable={false} loading="eager" decoding="async"
+            onError={(e) => { (e.currentTarget as HTMLImageElement).style.visibility = "hidden"; }}
+            style={{ left: tl.left, top: tl.top, width: tl.size + 0.5, height: tl.size + 0.5, zIndex: tl.layer, opacity: tl.opacity }} />
+        ))}
+      </div>
 
-        {/* pending pin */}
-        {pending && (() => {
-          const p = toScreen(pending.lat, pending.lon);
-          return (
-            <div className="sat-pin" style={{ left: p.left, top: p.top }} aria-hidden>
-              <span className="sat-ping" />
-              <svg width="30" height="40" viewBox="0 0 30 40"><path d="M15 39C15 39 2 23 2 14a13 13 0 0 1 26 0c0 9-13 25-13 25z" fill="var(--gold)" stroke="#fff" strokeWidth="2" /><circle cx="15" cy="14" r="4.5" fill="#fff" /></svg>
-            </div>
-          );
-        })()}
+      {children}
 
-        {/* farm markers */}
-        {places.map((p) => {
-          const pos = toScreen(p.lat, p.lon);
-          if (pos.left < -60 || pos.top < -40 || pos.left > size.w + 60 || pos.top > size.h + 40) return null;
-          const on = p.id === selectedId;
-          const fill = layerColor(layer, metrics[p.id]) ?? (p.countryCode === "ET" ? "var(--gold)" : "var(--forest-bright, #6fcf97)");
-          const s = layer !== "none" ? LAYERS[layer] : null, m = metrics[p.id], val = s && m ? s.get(m) : null;
-          return (
-            <button key={p.id} type="button" data-place={p.id} aria-pressed={on}
-              className={`sat-marker ${on ? "on" : ""}`} style={{ left: pos.left, top: pos.top }}
-              aria-label={`${t(p.name)}, ${p.country}${s && val !== null ? ` — ${t(s.label)} ${s.fmt(val)} ${t(s.unit)}` : ""}`}
-              onClick={(e) => { e.stopPropagation(); onPickPlace(p); }}>
-              <span className="dot" style={{ background: fill }} />
-              {((labelsOn && (p.countryCode !== "ET" || view.z >= 5)) || on) && <span className="tag">{t(p.name)}{s && val !== null ? ` · ${s.fmt(val)}` : ""}</span>}
-            </button>
-          );
-        })}
+      {pending && (() => {
+        const p = toScreen(pending.lat, pending.lon);
+        return (
+          <div className="sat-pin" style={{ left: p.left, top: p.top }} aria-hidden>
+            <span className="sat-ping" />
+            <svg width="30" height="40" viewBox="0 0 30 40"><path d="M15 39C15 39 2 23 2 14a13 13 0 0 1 26 0c0 9-13 25-13 25z" fill="#e9b949" stroke="#fff" strokeWidth="2" /><circle cx="15" cy="14" r="4.5" fill="#fff" /></svg>
+          </div>
+        );
+      })()}
 
-        {/* imagery mode */}
-        <div data-ui className="map-tools left-3 top-3 flex-wrap max-w-[calc(100%-70px)]">
+      {places.map((p) => {
+        const pos = toScreen(p.lat, p.lon);
+        if (pos.left < -60 || pos.top < -40 || pos.left > size.w + 60 || pos.top > size.h + 40) return null;
+        const on = p.id === selectedId;
+        const fill = layerColor(layer, metrics[p.id]) ?? (p.countryCode === "ET" ? "#e9b949" : "#7fd1a3");
+        const s = layer !== "none" ? LAYERS[layer] : null, m = metrics[p.id], val = s && m ? s.get(m) : null;
+        return (
+          <button key={p.id} type="button" data-place={p.id} aria-pressed={on}
+            className={`sat-marker ${on ? "on" : ""}`} style={{ left: pos.left, top: pos.top }}
+            aria-label={`${t(p.name)}, ${p.country}${s && val !== null ? ` — ${t(s.label)} ${s.fmt(val)} ${t(s.unit)}` : ""}`}
+            onClick={(e) => { e.stopPropagation(); onPickPlace(p); }}>
+            <span className="dot" style={{ background: fill }} />
+            {((labelsOn && (p.countryCode !== "ET" || view.z >= 5) && !inQuiet(pos)) || on) && <span className="tag">{t(p.name)}{s && val !== null ? ` · ${s.fmt(val)}` : ""}</span>}
+          </button>
+        );
+      })}
+
+      <div data-ui className="sat-zoom">
+        <button type="button" onClick={() => zoomAround(size.w / 2, size.h / 2, 1)} aria-label={t({ en: "Zoom in", am: "አጉላ" })}><Icon name="plus" /></button>
+        <button type="button" onClick={() => zoomAround(size.w / 2, size.h / 2, -1)} aria-label={t({ en: "Zoom out", am: "አሳንስ" })}><Icon name="minus" /></button>
+        <button type="button" onClick={() => flyTo(14, -8, minZ)} aria-label={t({ en: "Whole world", am: "መላው ዓለም" })}><Icon name="globe" /></button>
+      </div>
+
+      <div data-ui className="sat-panel">
+        <div className="flex flex-wrap items-center gap-1.5">
           <div className="sat-seg" role="radiogroup" aria-label={t({ en: "Imagery", am: "ምስል" })}>
-            <button type="button" role="radio" aria-checked={mode === "clear"} onClick={() => setMode("clear")}>{t({ en: "Clear view", am: "ጥርት ያለ እይታ" })}</button>
+            <button type="button" role="radio" aria-checked={mode === "clear"} onClick={() => setMode("clear")}>{t({ en: "Today", am: "ዛሬ" })}</button>
             <button type="button" role="radio" aria-checked={mode === "date"} onClick={() => setMode("date")}>{t({ en: "On a date", am: "በአንድ ቀን" })}</button>
           </div>
           <button type="button" className={`sat-toggle ${green ? "on" : ""}`} aria-pressed={green} onClick={() => setGreen((g) => !g)}>
@@ -375,43 +400,25 @@ export function SatelliteMap({ places, selectedId, metrics, layer, pending, onPi
           <button type="button" className={`sat-toggle ${showLabels ? "on" : ""}`} aria-pressed={showLabels} onClick={() => setShowLabels((g) => !g)}>
             {t({ en: "Names", am: "ስሞች" })}
           </button>
+          <button type="button" className="sat-toggle" onClick={() => flyTo(9.2, 39.6, 5.6)}>{t({ en: "Ethiopia", am: "ኢትዮጵያ" })}</button>
         </div>
-
-        <div data-ui className="map-tools right-3 top-3 flex-col">
-          <button type="button" className="btn btn-icon" onClick={() => zoomAround(size.w / 2, size.h / 2, 1)} aria-label={t({ en: "Zoom in", am: "አጉላ" })}><Icon name="plus" /></button>
-          <button type="button" className="btn btn-icon" onClick={() => zoomAround(size.w / 2, size.h / 2, -1)} aria-label={t({ en: "Zoom out", am: "አሳንስ" })}><Icon name="minus" /></button>
-          <button type="button" className="btn btn-icon" onClick={() => flyTo(18, 20, minZ)} aria-label={t({ en: "Whole world", am: "መላው ዓለም" })}><Icon name="globe" /></button>
-        </div>
-
-        <div data-ui className="map-tools left-3 bottom-3">
-          <button type="button" className="btn" onClick={() => flyTo(9.2, 39.6, 5.6)}>
-            <span className="display text-[15px] font-semibold">{t({ en: "Ethiopia in depth", am: "ኢትዮጵያን በጥልቀት" })}</span>
-          </button>
-        </div>
-
-        <div className="sat-scale" aria-hidden><span style={{ width: 100 }} />{scaleText}</div>
-        <div className="sat-attrib">NASA GIBS: Blue Marble · MODIS · HLS (Landsat/Sentinel-2) | Imagery © Esri, Maxar, Earthstar Geographics</div>
-      </div>
-
-      {/* date + caption */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="small muted inline-flex items-center gap-1.5" aria-live="polite"><Icon name="satellite" size={15} />{caption}</p>
         {(dateMode || green) && (
-          <div className="flex items-center gap-3">
-            <label className="small muted inline-flex items-center gap-2">
-              {t({ en: "Year", am: "ዓመት" })}
-              <select className="sat-select num" value={year} onChange={(e) => setYear(+e.target.value)}>
-                {years.map((y) => <option key={y} value={y}>{y}</option>)}
-              </select>
-            </label>
-            <label className="small muted inline-flex min-w-[200px] items-center gap-2">
-              <span className="w-[3.2em] text-right">{months[month - 1]}</span>
-              <input type="range" min={1} max={12} value={month} onChange={(e) => setMonth(+e.target.value)} className="flex-1"
-                aria-label={t({ en: "Month", am: "ወር" })} />
-            </label>
+          <div className="mt-2.5 flex items-center gap-3">
+            <select className="sat-select num" value={year} onChange={(e) => setYear(+e.target.value)} aria-label={t({ en: "Year", am: "ዓመት" })}>
+              {years.map((y) => <option key={y} value={y}>{y}</option>)}
+            </select>
+            <input type="range" min={1} max={12} value={month} onChange={(e) => setMonth(+e.target.value)} className="sat-range flex-1"
+              aria-label={t({ en: "Month", am: "ወር" })} aria-valuetext={months[month - 1]} />
+            <span className="w-[3.4em] text-[13px] font-semibold text-white">{months[month - 1]}</span>
           </div>
         )}
+        {panelExtra}
+        <p className="sat-caption" aria-live="polite"><Icon name="satellite" size={13} />{caption}</p>
       </div>
+
+      <div className={`sat-hint ${wheelHint ? "on" : ""}`} aria-hidden>{t({ en: "Hold Ctrl and scroll to zoom the map", am: "ካርታውን ለማጉላት Ctrl ይዘው ያሽከርክሩ" })}</div>
+      <div className="sat-scale" aria-hidden><span style={{ width: 100 }} />{scaleText}</div>
+      <div className="sat-attrib">NASA GIBS: Blue Marble · MODIS · HLS | © Esri, Maxar, Earthstar Geographics</div>
     </div>
   );
 }
