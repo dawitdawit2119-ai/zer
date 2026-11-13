@@ -6,7 +6,7 @@ Zer turns 25 years of NASA Earth observations into crop-rotation choices for **a
 
 ## What you can do
 
-1. **Place:** an interactive world map. Pick one of 11 showcase farms (5 Ethiopian areas + Nebraska, Punjab, Western Kenya, Mato Grosso, the Sahel, Castilla y León), tap **any point on land** for live NASA data, or use your location. Map layers colour farms by season-start shift, failed seasons, frost, rain trend or erosion.
+1. **Place:** a real satellite map of the Earth. NASA Blue Marble zoomed out; zoomed in you see the actual fields. **On a date** shows the real NASA Landsat / Sentinel-2 photo (30 m, from 2013) for any month, with Zer picking the clearest pass itself; **Greenness** lays NASA MODIS NDVI (2001 → now) over it. Pick one of 11 showcase farms (5 Ethiopian areas + Nebraska, Punjab, Western Kenya, Mato Grosso, the Sahel, Castilla y León), tap **any point on land** for live NASA data, or use your location. Map layers colour farms by season-start shift, failed seasons, frost, rain trend or erosion.
 2. **Your farm:** soil, slope, rain-fed or irrigated, cover crop, current rotation, and priorities (food, income, soil, water, fertilizer cost, animal feed).
 3. **Climate:** when the rains (or the frost-free season) really start each year, early vs recent decade, season rain, ranges for frost/heat/heavy rain, honest trend strength, erosion risk, satellite greenness, and **satellite vs weather model** rainfall.
 4. **Field calendar:** when each crop occupies the field and when it lies bare, with the MODIS greenness curve.
@@ -24,8 +24,9 @@ Zer turns 25 years of NASA Earth observations into crop-rotation choices for **a
 | **NASA POWER** daily (AG community) | Temperature, frost, heat, evapotranspiration; rain for live points |
 | **SRTM GL3** (~90 m), LP DAAC | Ground elevation and slope → erosion risk |
 | **MODIS MOD13Q1 NDVI** (250 m), ORNL DAAC, 2016–2025 | Crop greenness, bare-field periods, weak seasons, SI model target |
+| **NASA GIBS** imagery: Blue Marble, MODIS Terra true colour, **HLS** (Harmonized Landsat Sentinel-2, 30 m), MODIS 16-day NDVI | The satellite map: the real land on any date |
 
-Also: Natural Earth (world map), geoBoundaries (Ethiopia regions), FAO-56 / FEWS NET WRSI method, Ethiopian field studies on legume rotations.
+Also: Esri World Imagery (sharp close-up photos and place names on the map), geoBoundaries (Ethiopia regions), FAO-56 / FEWS NET WRSI method, Ethiopian field studies on legume rotations.
 
 ## Run it
 
@@ -35,7 +36,7 @@ cp .env.example .env.local   # add OPENROUTER_API_KEY for the AI chat (optional)
 npm run dev                  # http://localhost:3000
 ```
 
-Fonts and all showcase data ship inside the repo, so **building and running need no internet**. Only live map points and Ask Zer do.
+Fonts and all showcase data ship inside the repo, so **building and running need no internet**. Only the satellite imagery, live map points and Ask Zer do.
 
 See **[docs/DEVELOPER-GUIDE.md](docs/DEVELOPER-GUIDE.md)** for architecture, the data pipeline and conventions.
 
