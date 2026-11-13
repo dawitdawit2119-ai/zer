@@ -1,0 +1,810 @@
+{
+ "generated": "2026-11-13",
+ "method": "OLS on standardised within-place anomalies (no packages); leave-one-place-out cross-validation",
+ "features": [
+  {
+   "key": "rain",
+   "label": {
+    "en": "Season rain (vs normal)",
+    "am": "የወቅቱ ዝናብ (ከተለመደው ጋር)"
+   },
+   "sd": 21.655
+  },
+  {
+   "key": "onsetDelay",
+   "label": {
+    "en": "Late season start",
+    "am": "የወቅቱ መዘግየት"
+   },
+   "sd": 13.537
+  },
+  {
+   "key": "tmax",
+   "label": {
+    "en": "Daytime heat (mean Tmax)",
+    "am": "የቀን ሙቀት (አማካይ ከፍተኛ)"
+   },
+   "sd": 0.914
+  },
+  {
+   "key": "dry",
+   "label": {
+    "en": "Longest dry spell",
+    "am": "ረጅሙ ደረቅ ጊዜ"
+   },
+   "sd": 5.562
+  },
+  {
+   "key": "frost",
+   "label": {
+    "en": "Frost nights",
+    "am": "የውርጭ ሌሊቶች"
+   },
+   "sd": 1.244
+  }
+ ],
+ "coef": [
+  0.148,
+  -0.054,
+  -0.151,
+  -0.047,
+  0.137
+ ],
+ "intercept": 0,
+ "ySd": 0.035,
+ "r2": 0.12,
+ "rmse": 0.033,
+ "n": 105,
+ "sites": [
+  "bale",
+  "castilla-leon",
+  "east-gojjam",
+  "mato-grosso",
+  "nebraska",
+  "north-shewa",
+  "punjab",
+  "sahel-niger",
+  "south-tigray",
+  "south-wollo",
+  "western-kenya"
+ ],
+ "looR2": -0.06,
+ "points": [
+  {
+   "site": "bale",
+   "label": "Bale 2017",
+   "year": 2017,
+   "actual": 0.485,
+   "predicted": 0.487
+  },
+  {
+   "site": "bale",
+   "label": "Bale 2018",
+   "year": 2018,
+   "actual": 0.463,
+   "predicted": 0.464
+  },
+  {
+   "site": "bale",
+   "label": "Bale 2019",
+   "year": 2019,
+   "actual": 0.487,
+   "predicted": 0.479
+  },
+  {
+   "site": "bale",
+   "label": "Bale 2020",
+   "year": 2020,
+   "actual": 0.464,
+   "predicted": 0.487
+  },
+  {
+   "site": "bale",
+   "label": "Bale 2021",
+   "year": 2021,
+   "actual": 0.5,
+   "predicted": 0.466
+  },
+  {
+   "site": "bale",
+   "label": "Bale 2022",
+   "year": 2022,
+   "actual": 0.467,
+   "predicted": 0.476
+  },
+  {
+   "site": "bale",
+   "label": "Bale 2023",
+   "year": 2023,
+   "actual": 0.454,
+   "predicted": 0.46
+  },
+  {
+   "site": "bale",
+   "label": "Bale 2024",
+   "year": 2024,
+   "actual": 0.449,
+   "predicted": 0.467
+  },
+  {
+   "site": "bale",
+   "label": "Bale 2025",
+   "year": 2025,
+   "actual": 0.484,
+   "predicted": 0.466
+  },
+  {
+   "site": "castilla-leon",
+   "label": "Castilla y León 2016",
+   "year": 2016,
+   "actual": 0.715,
+   "predicted": 0.682
+  },
+  {
+   "site": "castilla-leon",
+   "label": "Castilla y León 2017",
+   "year": 2017,
+   "actual": 0.52,
+   "predicted": 0.647
+  },
+  {
+   "site": "castilla-leon",
+   "label": "Castilla y León 2018",
+   "year": 2018,
+   "actual": 0.695,
+   "predicted": 0.657
+  },
+  {
+   "site": "castilla-leon",
+   "label": "Castilla y León 2019",
+   "year": 2019,
+   "actual": 0.584,
+   "predicted": 0.691
+  },
+  {
+   "site": "castilla-leon",
+   "label": "Castilla y León 2020",
+   "year": 2020,
+   "actual": 0.816,
+   "predicted": 0.721
+  },
+  {
+   "site": "castilla-leon",
+   "label": "Castilla y León 2021",
+   "year": 2021,
+   "actual": 0.714,
+   "predicted": 0.673
+  },
+  {
+   "site": "castilla-leon",
+   "label": "Castilla y León 2022",
+   "year": 2022,
+   "actual": 0.71,
+   "predicted": 0.694
+  },
+  {
+   "site": "castilla-leon",
+   "label": "Castilla y León 2023",
+   "year": 2023,
+   "actual": 0.597,
+   "predicted": 0.674
+  },
+  {
+   "site": "castilla-leon",
+   "label": "Castilla y León 2024",
+   "year": 2024,
+   "actual": 0.762,
+   "predicted": 0.674
+  },
+  {
+   "site": "east-gojjam",
+   "label": "East Gojjam 2016",
+   "year": 2016,
+   "actual": 0.607,
+   "predicted": 0.584
+  },
+  {
+   "site": "east-gojjam",
+   "label": "East Gojjam 2017",
+   "year": 2017,
+   "actual": 0.585,
+   "predicted": 0.581
+  },
+  {
+   "site": "east-gojjam",
+   "label": "East Gojjam 2018",
+   "year": 2018,
+   "actual": 0.627,
+   "predicted": 0.587
+  },
+  {
+   "site": "east-gojjam",
+   "label": "East Gojjam 2019",
+   "year": 2019,
+   "actual": 0.562,
+   "predicted": 0.587
+  },
+  {
+   "site": "east-gojjam",
+   "label": "East Gojjam 2020",
+   "year": 2020,
+   "actual": 0.585,
+   "predicted": 0.591
+  },
+  {
+   "site": "east-gojjam",
+   "label": "East Gojjam 2021",
+   "year": 2021,
+   "actual": 0.58,
+   "predicted": 0.575
+  },
+  {
+   "site": "east-gojjam",
+   "label": "East Gojjam 2022",
+   "year": 2022,
+   "actual": 0.55,
+   "predicted": 0.581
+  },
+  {
+   "site": "east-gojjam",
+   "label": "East Gojjam 2023",
+   "year": 2023,
+   "actual": 0.548,
+   "predicted": 0.574
+  },
+  {
+   "site": "east-gojjam",
+   "label": "East Gojjam 2024",
+   "year": 2024,
+   "actual": 0.564,
+   "predicted": 0.575
+  },
+  {
+   "site": "east-gojjam",
+   "label": "East Gojjam 2025",
+   "year": 2025,
+   "actual": 0.606,
+   "predicted": 0.579
+  },
+  {
+   "site": "mato-grosso",
+   "label": "Mato Grosso 2016",
+   "year": 2016,
+   "actual": 0.894,
+   "predicted": 0.921
+  },
+  {
+   "site": "mato-grosso",
+   "label": "Mato Grosso 2017",
+   "year": 2017,
+   "actual": 0.889,
+   "predicted": 0.917
+  },
+  {
+   "site": "mato-grosso",
+   "label": "Mato Grosso 2018",
+   "year": 2018,
+   "actual": 0.905,
+   "predicted": 0.92
+  },
+  {
+   "site": "mato-grosso",
+   "label": "Mato Grosso 2019",
+   "year": 2019,
+   "actual": 0.945,
+   "predicted": 0.909
+  },
+  {
+   "site": "mato-grosso",
+   "label": "Mato Grosso 2020",
+   "year": 2020,
+   "actual": 0.935,
+   "predicted": 0.901
+  },
+  {
+   "site": "mato-grosso",
+   "label": "Mato Grosso 2021",
+   "year": 2021,
+   "actual": 0.909,
+   "predicted": 0.918
+  },
+  {
+   "site": "mato-grosso",
+   "label": "Mato Grosso 2022",
+   "year": 2022,
+   "actual": 0.933,
+   "predicted": 0.911
+  },
+  {
+   "site": "mato-grosso",
+   "label": "Mato Grosso 2023",
+   "year": 2023,
+   "actual": 0.894,
+   "predicted": 0.89
+  },
+  {
+   "site": "mato-grosso",
+   "label": "Mato Grosso 2024",
+   "year": 2024,
+   "actual": 0.886,
+   "predicted": 0.903
+  },
+  {
+   "site": "nebraska",
+   "label": "Central Nebraska 2016",
+   "year": 2016,
+   "actual": 0.883,
+   "predicted": 0.925
+  },
+  {
+   "site": "nebraska",
+   "label": "Central Nebraska 2017",
+   "year": 2017,
+   "actual": 0.893,
+   "predicted": 0.913
+  },
+  {
+   "site": "nebraska",
+   "label": "Central Nebraska 2018",
+   "year": 2018,
+   "actual": 0.887,
+   "predicted": 0.883
+  },
+  {
+   "site": "nebraska",
+   "label": "Central Nebraska 2019",
+   "year": 2019,
+   "actual": 0.893,
+   "predicted": 0.911
+  },
+  {
+   "site": "nebraska",
+   "label": "Central Nebraska 2020",
+   "year": 2020,
+   "actual": 0.88,
+   "predicted": 0.87
+  },
+  {
+   "site": "nebraska",
+   "label": "Central Nebraska 2021",
+   "year": 2021,
+   "actual": 0.916,
+   "predicted": 0.884
+  },
+  {
+   "site": "nebraska",
+   "label": "Central Nebraska 2022",
+   "year": 2022,
+   "actual": 0.839,
+   "predicted": 0.864
+  },
+  {
+   "site": "nebraska",
+   "label": "Central Nebraska 2023",
+   "year": 2023,
+   "actual": 0.916,
+   "predicted": 0.878
+  },
+  {
+   "site": "nebraska",
+   "label": "Central Nebraska 2024",
+   "year": 2024,
+   "actual": 0.906,
+   "predicted": 0.885
+  },
+  {
+   "site": "north-shewa",
+   "label": "North Shewa 2016",
+   "year": 2016,
+   "actual": 0.473,
+   "predicted": 0.446
+  },
+  {
+   "site": "north-shewa",
+   "label": "North Shewa 2017",
+   "year": 2017,
+   "actual": 0.438,
+   "predicted": 0.438
+  },
+  {
+   "site": "north-shewa",
+   "label": "North Shewa 2018",
+   "year": 2018,
+   "actual": 0.417,
+   "predicted": 0.45
+  },
+  {
+   "site": "north-shewa",
+   "label": "North Shewa 2019",
+   "year": 2019,
+   "actual": 0.458,
+   "predicted": 0.446
+  },
+  {
+   "site": "north-shewa",
+   "label": "North Shewa 2020",
+   "year": 2020,
+   "actual": 0.459,
+   "predicted": 0.451
+  },
+  {
+   "site": "north-shewa",
+   "label": "North Shewa 2021",
+   "year": 2021,
+   "actual": 0.424,
+   "predicted": 0.434
+  },
+  {
+   "site": "north-shewa",
+   "label": "North Shewa 2022",
+   "year": 2022,
+   "actual": 0.446,
+   "predicted": 0.442
+  },
+  {
+   "site": "north-shewa",
+   "label": "North Shewa 2023",
+   "year": 2023,
+   "actual": 0.456,
+   "predicted": 0.432
+  },
+  {
+   "site": "north-shewa",
+   "label": "North Shewa 2024",
+   "year": 2024,
+   "actual": 0.43,
+   "predicted": 0.436
+  },
+  {
+   "site": "north-shewa",
+   "label": "North Shewa 2025",
+   "year": 2025,
+   "actual": 0.409,
+   "predicted": 0.435
+  },
+  {
+   "site": "punjab",
+   "label": "Punjab 2016",
+   "year": 2016,
+   "actual": 0.838,
+   "predicted": 0.838
+  },
+  {
+   "site": "punjab",
+   "label": "Punjab 2017",
+   "year": 2017,
+   "actual": 0.843,
+   "predicted": 0.845
+  },
+  {
+   "site": "punjab",
+   "label": "Punjab 2018",
+   "year": 2018,
+   "actual": 0.82,
+   "predicted": 0.866
+  },
+  {
+   "site": "punjab",
+   "label": "Punjab 2019",
+   "year": 2019,
+   "actual": 0.873,
+   "predicted": 0.86
+  },
+  {
+   "site": "punjab",
+   "label": "Punjab 2020",
+   "year": 2020,
+   "actual": 0.882,
+   "predicted": 0.837
+  },
+  {
+   "site": "punjab",
+   "label": "Punjab 2021",
+   "year": 2021,
+   "actual": 0.838,
+   "predicted": 0.851
+  },
+  {
+   "site": "punjab",
+   "label": "Punjab 2022",
+   "year": 2022,
+   "actual": 0.894,
+   "predicted": 0.868
+  },
+  {
+   "site": "punjab",
+   "label": "Punjab 2023",
+   "year": 2023,
+   "actual": 0.843,
+   "predicted": 0.868
+  },
+  {
+   "site": "punjab",
+   "label": "Punjab 2024",
+   "year": 2024,
+   "actual": 0.852,
+   "predicted": 0.853
+  },
+  {
+   "site": "punjab",
+   "label": "Punjab 2025",
+   "year": 2025,
+   "actual": 0.89,
+   "predicted": 0.886
+  },
+  {
+   "site": "sahel-niger",
+   "label": "Sahel 2016",
+   "year": 2016,
+   "actual": 0.328,
+   "predicted": 0.337
+  },
+  {
+   "site": "sahel-niger",
+   "label": "Sahel 2017",
+   "year": 2017,
+   "actual": 0.324,
+   "predicted": 0.337
+  },
+  {
+   "site": "sahel-niger",
+   "label": "Sahel 2018",
+   "year": 2018,
+   "actual": 0.341,
+   "predicted": 0.337
+  },
+  {
+   "site": "sahel-niger",
+   "label": "Sahel 2019",
+   "year": 2019,
+   "actual": 0.368,
+   "predicted": 0.331
+  },
+  {
+   "site": "sahel-niger",
+   "label": "Sahel 2020",
+   "year": 2020,
+   "actual": 0.337,
+   "predicted": 0.353
+  },
+  {
+   "site": "sahel-niger",
+   "label": "Sahel 2021",
+   "year": 2021,
+   "actual": 0.336,
+   "predicted": 0.335
+  },
+  {
+   "site": "sahel-niger",
+   "label": "Sahel 2022",
+   "year": 2022,
+   "actual": 0.268,
+   "predicted": 0.331
+  },
+  {
+   "site": "sahel-niger",
+   "label": "Sahel 2023",
+   "year": 2023,
+   "actual": 0.354,
+   "predicted": 0.322
+  },
+  {
+   "site": "sahel-niger",
+   "label": "Sahel 2024",
+   "year": 2024,
+   "actual": 0.337,
+   "predicted": 0.362
+  },
+  {
+   "site": "sahel-niger",
+   "label": "Sahel 2025",
+   "year": 2025,
+   "actual": 0.395,
+   "predicted": 0.344
+  },
+  {
+   "site": "south-tigray",
+   "label": "Southern Tigray 2016",
+   "year": 2016,
+   "actual": 0.608,
+   "predicted": 0.662
+  },
+  {
+   "site": "south-tigray",
+   "label": "Southern Tigray 2017",
+   "year": 2017,
+   "actual": 0.668,
+   "predicted": 0.647
+  },
+  {
+   "site": "south-tigray",
+   "label": "Southern Tigray 2018",
+   "year": 2018,
+   "actual": 0.666,
+   "predicted": 0.656
+  },
+  {
+   "site": "south-tigray",
+   "label": "Southern Tigray 2019",
+   "year": 2019,
+   "actual": 0.648,
+   "predicted": 0.635
+  },
+  {
+   "site": "south-tigray",
+   "label": "Southern Tigray 2020",
+   "year": 2020,
+   "actual": 0.598,
+   "predicted": 0.653
+  },
+  {
+   "site": "south-tigray",
+   "label": "Southern Tigray 2021",
+   "year": 2021,
+   "actual": 0.667,
+   "predicted": 0.661
+  },
+  {
+   "site": "south-tigray",
+   "label": "Southern Tigray 2022",
+   "year": 2022,
+   "actual": 0.656,
+   "predicted": 0.661
+  },
+  {
+   "site": "south-tigray",
+   "label": "Southern Tigray 2023",
+   "year": 2023,
+   "actual": 0.607,
+   "predicted": 0.63
+  },
+  {
+   "site": "south-tigray",
+   "label": "Southern Tigray 2024",
+   "year": 2024,
+   "actual": 0.703,
+   "predicted": 0.649
+  },
+  {
+   "site": "south-tigray",
+   "label": "Southern Tigray 2025",
+   "year": 2025,
+   "actual": 0.685,
+   "predicted": 0.651
+  },
+  {
+   "site": "south-wollo",
+   "label": "South Wollo 2016",
+   "year": 2016,
+   "actual": 0.519,
+   "predicted": 0.527
+  },
+  {
+   "site": "south-wollo",
+   "label": "South Wollo 2017",
+   "year": 2017,
+   "actual": 0.523,
+   "predicted": 0.513
+  },
+  {
+   "site": "south-wollo",
+   "label": "South Wollo 2018",
+   "year": 2018,
+   "actual": 0.529,
+   "predicted": 0.527
+  },
+  {
+   "site": "south-wollo",
+   "label": "South Wollo 2019",
+   "year": 2019,
+   "actual": 0.484,
+   "predicted": 0.509
+  },
+  {
+   "site": "south-wollo",
+   "label": "South Wollo 2020",
+   "year": 2020,
+   "actual": 0.508,
+   "predicted": 0.525
+  },
+  {
+   "site": "south-wollo",
+   "label": "South Wollo 2021",
+   "year": 2021,
+   "actual": 0.552,
+   "predicted": 0.518
+  },
+  {
+   "site": "south-wollo",
+   "label": "South Wollo 2022",
+   "year": 2022,
+   "actual": 0.506,
+   "predicted": 0.519
+  },
+  {
+   "site": "south-wollo",
+   "label": "South Wollo 2023",
+   "year": 2023,
+   "actual": 0.511,
+   "predicted": 0.506
+  },
+  {
+   "site": "south-wollo",
+   "label": "South Wollo 2024",
+   "year": 2024,
+   "actual": 0.548,
+   "predicted": 0.516
+  },
+  {
+   "site": "south-wollo",
+   "label": "South Wollo 2025",
+   "year": 2025,
+   "actual": 0.491,
+   "predicted": 0.51
+  },
+  {
+   "site": "western-kenya",
+   "label": "Western Kenya 2016",
+   "year": 2016,
+   "actual": 0.683,
+   "predicted": 0.705
+  },
+  {
+   "site": "western-kenya",
+   "label": "Western Kenya 2017",
+   "year": 2017,
+   "actual": 0.736,
+   "predicted": 0.714
+  },
+  {
+   "site": "western-kenya",
+   "label": "Western Kenya 2018",
+   "year": 2018,
+   "actual": 0.738,
+   "predicted": 0.727
+  },
+  {
+   "site": "western-kenya",
+   "label": "Western Kenya 2019",
+   "year": 2019,
+   "actual": 0.735,
+   "predicted": 0.716
+  },
+  {
+   "site": "western-kenya",
+   "label": "Western Kenya 2020",
+   "year": 2020,
+   "actual": 0.719,
+   "predicted": 0.731
+  },
+  {
+   "site": "western-kenya",
+   "label": "Western Kenya 2021",
+   "year": 2021,
+   "actual": 0.723,
+   "predicted": 0.709
+  },
+  {
+   "site": "western-kenya",
+   "label": "Western Kenya 2022",
+   "year": 2022,
+   "actual": 0.67,
+   "predicted": 0.711
+  },
+  {
+   "site": "western-kenya",
+   "label": "Western Kenya 2023",
+   "year": 2023,
+   "actual": 0.728,
+   "predicted": 0.72
+  },
+  {
+   "site": "western-kenya",
+   "label": "Western Kenya 2024",
+   "year": 2024,
+   "actual": 0.717,
+   "predicted": 0.716
+  }
+ ],
+ "note": "n=105 site-seasons from 11 places; predictors rain, onsetDelay, tmax, dry, frost."
+}
