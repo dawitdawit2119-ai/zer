@@ -1,1 +1,55 @@
-{ "source": "pending", "sites": {} }
+{
+  "source": "NASA SRTM GL3 v003 (LP DAAC), ~90 m; slope share within the window",
+  "sites": {
+    "south-wollo": {
+      "elevation": 2557,
+      "windowKm": 11,
+      "medianSlopePct": 23,
+      "flat": 6,
+      "gentle": 12,
+      "moderate": 17,
+      "steep": 27,
+      "verySteep": 38
+    },
+    "north-shewa": {
+      "elevation": 2813,
+      "windowKm": 11,
+      "medianSlopePct": 8,
+      "flat": 15,
+      "gentle": 36,
+      "moderate": 20,
+      "steep": 13,
+      "verySteep": 15
+    },
+    "bale": {
+      "elevation": 2499,
+      "windowKm": 11,
+      "medianSlopePct": 2,
+      "flat": 80,
+      "gentle": 16,
+      "moderate": 3,
+      "steep": 1,
+      "verySteep": 0
+    },
+    "east-gojjam": {
+      "elevation": 2453,
+      "windowKm": 11,
+      "medianSlopePct": 7,
+      "flat": 18,
+      "gentle": 42,
+      "moderate": 33,
+      "steep": 6,
+      "verySteep": 1
+    },
+    "south-tigray": {
+      "elevation": 2475,
+      "windowKm": 11,
+      "medianSlopePct": 21,
+      "flat": 2,
+      "gentle": 16,
+      "moderate": 19,
+      "steep": 28,
+      "verySteep": 35
+    }
+  }
+}
