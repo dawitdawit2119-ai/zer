@@ -173,10 +173,33 @@ input[type="range"].slider:focus-visible::-webkit-slider-thumb { outline: 2.5px 
 
 /* ───────────────────────── map ───────────────────────── */
 .map-wrap { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid var(--line); background: var(--map-sea); touch-action: none; }
-.map-wrap svg { display: block; width: 100%; height: 100%; cursor: crosshair; user-select: none; }
-.map-wrap.dragging svg { cursor: grabbing; }
-.map-tools { position: absolute; display: flex; gap: 6px; }
+.map-wrap > svg { display: block; width: 100%; height: 100%; cursor: crosshair; user-select: none; }
+.map-wrap.dragging > svg { cursor: grabbing; }
+.map-tools { position: absolute; z-index: 60; display: flex; gap: 6px; }
 .map-tools .btn { background: color-mix(in oklab, var(--card) 88%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--line); color: var(--ink); }
+
+/* ───────────────────────── satellite map ───────────────────────── */
+.sat-map { background: #04101a; cursor: crosshair; user-select: none; outline-offset: 3px; }
+.sat-map.dragging { cursor: grabbing; }
+.sat-tiles { position: absolute; inset: 0; overflow: hidden; }
+.sat-tiles img { position: absolute; max-width: none; pointer-events: none; }
+.sat-marker { position: absolute; z-index: 50; transform: translate(-50%, -50%); display: flex; align-items: center; padding: 6px; border-radius: 999px; }
+.sat-marker .dot { width: 14px; height: 14px; border-radius: 999px; border: 2.5px solid #fff; box-shadow: 0 1px 6px rgb(0 0 0 / .55); flex: none; }
+.sat-marker.on .dot { width: 20px; height: 20px; box-shadow: 0 0 0 5px rgb(255 255 255 / .28), 0 1px 8px rgb(0 0 0 / .6); }
+.sat-marker .tag { position: absolute; left: 30px; white-space: nowrap; font-size: 13px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .9), 0 0 8px rgb(0 0 0 / .6); }
+.sat-marker.on .tag { font-size: 14.5px; left: 34px; background: rgb(8 16 22 / .72); padding: 3px 9px; border-radius: 999px; text-shadow: none; backdrop-filter: blur(6px); }
+.sat-pin { position: absolute; z-index: 55; transform: translate(-50%, -100%); pointer-events: none; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .6)); }
+.sat-ping { position: absolute; left: 50%; bottom: -12px; width: 24px; height: 24px; margin-left: -12px; border-radius: 999px; border: 2px solid var(--gold); animation: ping 2.4s cubic-bezier(.2,.6,.3,1) infinite; }
+.sat-seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgb(8 16 22 / .72); backdrop-filter: blur(8px); border: 1px solid rgb(255 255 255 / .14); }
+.sat-seg button { min-height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: rgb(255 255 255 / .78); }
+.sat-seg button[aria-checked="true"] { background: #fff; color: #0b1a22; }
+.sat-toggle { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: rgb(255 255 255 / .85); background: rgb(8 16 22 / .72); backdrop-filter: blur(8px); border: 1px solid rgb(255 255 255 / .14); }
+.sat-toggle.on { background: #fff; color: #0b1a22; }
+.sat-toggle .sw { width: 22px; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #c8a46a, #f0e68c, #7cc34e, #1f7a2e); }
+.sat-scale { position: absolute; z-index: 50; right: 12px; bottom: 30px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 11px; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .9); pointer-events: none; }
+.sat-scale span { height: 5px; border: 1.5px solid #fff; border-top: 0; box-shadow: 0 1px 2px rgb(0 0 0 / .6); }
+.sat-attrib { position: absolute; z-index: 50; right: 0; bottom: 0; max-width: 100%; padding: 2px 8px; font-size: 10px; color: rgb(255 255 255 / .8); background: rgb(0 0 0 / .45); border-top-left-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.sat-select { min-height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
 
 /* ───────────────────────── motion ───────────────────────── */
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
