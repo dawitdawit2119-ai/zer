@@ -70,6 +70,13 @@ for (const s of SITES) {
   const rainModel = series("PRECTOTCORR").map((v) => Math.max(0, v));
   const tmax = series("T2M_MAX");
   const tmin = series("T2M_MIN").map((v, i) => Math.min(v, tmax[i]));
+  // Root-zone soil wetness (GWETROOT, 0–1, 2 decimals); fetch-power.mjs already requests it.
+  let soilPrev = 0;
+  const soil = p.GWETROOT ? DAYS.map((d) => {
+    const v = p.GWETROOT[d];
+    if (v !== undefined && v !== null && v !== fill) soilPrev = Math.round(Math.min(1, Math.max(0, v)) * 100) / 100;
+    return soilPrev; // carry the last value over gaps
+  }) : undefined;
 
   // IMERG Final, with Late filling the most recent months
   const fin = await readImergCsv(imergDir, s.id);
@@ -111,6 +118,7 @@ for (const s of SITES) {
     rain,
     tmax, tmin,
     ...(fin || late ? { rainModel } : {}),
+    ...(soil ? { soil } : {}),
     rainSource,
     tempSource: "NASA POWER daily point API v2 (community AG), T2M_MAX / T2M_MIN (MERRA-2, ~0.5° grid)",
     ...(terrain ? { terrain } : {}),

@@ -1,6 +1,6 @@
 // Zer service worker: keeps the app and the NASA data on the phone so it opens
 // and works in the field with no network. Bump VERSION to force a refresh.
-const VERSION = "zer-v2";
+const VERSION = "zer-v3";
 const CLIMATE_CACHE = "zer-climate"; // live NASA POWER lookups; kept across app versions
 const PRECACHE = [
   "/",

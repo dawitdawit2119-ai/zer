@@ -4,6 +4,8 @@
 // everywhere else. Responses are cached in memory and on disk under
 // .cache/power/, keyed by the POWER grid cell (MERRA-2: 0.5° lat × 0.625° lon),
 // because every point inside one cell gets the same NASA numbers.
+// `soil` (GWETROOT) was added later: cache files written before it simply lack
+// `soil` and are still served as they are (the field is optional).
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { LocationData } from "../../../lib/contracts.ts";
@@ -42,7 +44,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 async function fetchPower(lat: number, lon: number): Promise<CellData> {
   const url = `${POWER}?` + new URLSearchParams({
-    parameters: "PRECTOTCORR,T2M_MAX,T2M_MIN",
+    parameters: "PRECTOTCORR,T2M_MAX,T2M_MIN,GWETROOT",
     community: "AG",
     latitude: lat.toFixed(4),
     longitude: lon.toFixed(4),
@@ -107,10 +109,23 @@ function toCellData(json: PowerJson): CellData {
   const tmax = series("T2M_MAX");
   const tmin = series("T2M_MIN").map((v, i) => Math.min(v, tmax[i]));
   if (gaps > DAYS) throw new UpstreamError("NASA POWER has no data for this point", 502);
+  // Root-zone soil wetness (0–1). Optional: a cell without it still serves rain/temperature.
+  let soil: number[] | undefined;
+  if (p.GWETROOT) {
+    let prev: number | null = null, soilGaps = 0;
+    soil = days.map((d) => {
+      const v = p.GWETROOT[d];
+      if (v === undefined || v === null || v === fill || !Number.isFinite(v)) { soilGaps++; return prev ?? 0; }
+      prev = Math.round(Math.min(1, Math.max(0, v)) * 100) / 100;
+      return prev;
+    });
+    if (soilGaps > DAYS / 2) soil = undefined;
+  }
   return {
     start: "2001-01-01",
     elevation: Math.round(coords[2] ?? 0),
     rain, tmax, tmin,
+    ...(soil ? { soil } : {}),
     rainSource: "NASA POWER PRECTOTCORR (MERRA-2 model) — satellite rainfall not loaded for this point",
     tempSource: "NASA POWER",
     cell: { lat: coords[1], lon: coords[0] },
