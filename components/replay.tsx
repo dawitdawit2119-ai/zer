@@ -6,6 +6,7 @@ import { useLang } from "./lang";
 import { cropName } from "./data-source";
 import { OUTCOME, OutcomeKey, RotationChips } from "./ui";
 import { SERIES } from "./charts";
+import { siModelOf, poorMark } from "./model-charts";
 
 const REASON: Record<FailReason, L> = {
   noRain: { en: "The rains never properly started.", am: "ዝናቡ በትክክል አልጀመረም።" },
@@ -31,6 +32,15 @@ export function ReplayStep({ analysis, place, next }: { analysis: Analysis; plac
   }, [sel, strategies]);
   const n = years.length;
   const first = years[0] ?? 2001;
+  // the SI model's view of each year (one entry per season it studied), to set beside the crop simulation
+  const model = siModelOf(analysis);
+  const modelByYear = useMemo(() => {
+    const m = new Map<number, NonNullable<typeof model>["local"]>();
+    for (const x of model?.local ?? []) m.set(x.year, [...(m.get(x.year) ?? []), x]);
+    return m;
+  }, [model]);
+  const modelLine = (year: number) => (modelByYear.get(year) ?? []).map((x) =>
+    t({ en: `model: ${Math.round(x.pPoor * 100)}% chance of a poor ${x.season.en}`, am: `ሞዴል፦ ${x.season.am} ደካማ የመሆን ዕድል ${Math.round(x.pPoor * 100)}%` })).join(" · ");
 
   return (
     <div className="space-y-6">
@@ -88,7 +98,8 @@ export function ReplayStep({ analysis, place, next }: { analysis: Analysis; plac
                             animationDelay: `${row * 160 + i * 34}ms`,
                             outline: isSel ? "2.5px solid var(--ink)" : hoverYear === o.year ? "1.5px solid var(--ink-3)" : undefined, outlineOffset: 1,
                           }}
-                          aria-label={`${o.year}, ${crop}: ${t(out.label)}`} aria-pressed={isSel}>
+                          aria-label={`${o.year}, ${crop}: ${t(out.label)}`} aria-pressed={isSel}
+                          title={modelByYear.has(o.year) ? `${o.year} · ${t({ en: "simulation", am: "ማስመሰያ" })}: ${t(out.label).toLowerCase()} · ${modelLine(o.year)}` : undefined}>
                           <span className="hidden sm:block" aria-hidden>{initial(crop)}</span>
                           <span className="absolute right-[2px] top-[1px] hidden text-[9px] opacity-80 md:block" aria-hidden>{out.glyph}</span>
                         </button>
@@ -120,6 +131,20 @@ export function ReplayStep({ analysis, place, next }: { analysis: Analysis; plac
               <div>
                 <p className="display text-[22px]">{selected.o.year}: {t(cropName(selected.o.cropId))}, {t(OUTCOME[selected.o.outcome].label).toLowerCase()}</p>
                 <p className="muted">{selected.o.reason ? t(REASON[selected.o.reason]) : t({ en: "Enough water through the season.", am: "በወቅቱ ሁሉ በቂ ውሃ ነበር።" })} <span className="faint">({t(selected.s.title)})</span></p>
+                {modelByYear.has(selected.o.year) && (
+                  <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 small">
+                    <span className="faint">{t({ en: "Simulation", am: "ማስመሰያ" })}: <b style={{ color: "var(--ink)" }}>{t(OUTCOME[selected.o.outcome].label).toLowerCase()}</b></span>
+                    {modelByYear.get(selected.o.year)!.map((x, i) => {
+                      const mk = poorMark(x.pPoor);
+                      return (
+                        <span key={i} className="inline-flex items-center gap-1.5 faint">
+                          <span className={`${mk.cls} grid h-4 w-4 place-items-center rounded-[4px] text-[9px] font-bold`} aria-hidden>{mk.glyph}</span>
+                          {t({ en: `SI model, ${x.season.en}:`, am: `የSI ሞዴል፣ ${x.season.am}፦` })} <b className="num" style={{ color: "var(--ink)" }}>{Math.round(x.pPoor * 100)}%</b> {t({ en: "chance of a poor season", am: "ደካማ ወቅት የመሆን ዕድል" })}
+                        </span>
+                      );
+                    })}
+                  </p>
+                )}
               </div>
               <div>
                 <p className="flex justify-between small"><span>{t({ en: "Water the crop got", am: "ሰብሉ ያገኘው ውሃ" })}</span><b className="num">{Math.round(selected.o.wrsi)}%</b></p>

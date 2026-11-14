@@ -13,6 +13,7 @@ import { CalendarStep } from "./calendar-step";
 import { CompareStep } from "./compare-step";
 import { ReplayStep } from "./replay";
 import { ModelStep } from "./model-step";
+import { siModelOf } from "./model-charts";
 import { AskStep } from "./ask";
 import { SourcesStep } from "./sources-step";
 import { WaitingForData } from "./live-loading";
@@ -194,7 +195,7 @@ export default function ZerApp() {
               {step === "calendar" && needAnalysis((a) => <CalendarStep analysis={a} data={raw!} next={() => go("compare")} />, { en: "Field calendar", am: "የማሳ ቀን መቁጠሪያ" })}
               {step === "compare" && needAnalysis((a) => <CompareStep analysis={a} scenario={scenario} setScenario={setScenario} recomputing={recomputing} next={() => go("replay")} />, { en: "Compare", am: "ያወዳድሩ" })}
               {step === "replay" && needAnalysis((a) => <ReplayStep analysis={a} place={place} next={() => go("model")} />, { en: "Season replay", am: "የወቅቶች ድግግሞሽ" })}
-              {step === "model" && needAnalysis((a) => <ModelStep model={a.model} place={place} next={() => go("ask")} />, { en: "The model", am: "ሞዴሉ" })}
+              {step === "model" && needAnalysis((a) => <ModelStep model={siModelOf(a)} place={place} next={() => go("ask")} />, { en: "The model", am: "ሞዴሉ" })}
               {step === "ask" && needAnalysis((a) => <AskStep facts={a.factsForAI} online={online} place={place} />, { en: "Ask Zer", am: "ዘርን ይጠይቁ" })}
               {step === "sources" && <SourcesStep data={raw} />}
             </div>

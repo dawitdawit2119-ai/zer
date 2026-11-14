@@ -95,7 +95,9 @@ body::before {
 
 /* Ge'ez script: taller glyphs want more leading and slightly smaller display sizes */
 html[lang="am"] body { line-height: 1.8; }
-html[lang="am"] .display { font-size: 0.86em; line-height: 1.32; letter-spacing: 0; }
+/* in @layer base so an explicit size on the element (text-[…], t-h2) still wins: unlayered, 0.86em of the PARENT shrank big numbers and titles to body size */
+@layer base { html[lang="am"] .display { font-size: 0.86em; } }
+html[lang="am"] .display { line-height: 1.32; letter-spacing: 0; }
 html[lang="am"] .t-hero { line-height: 1.28; }
 
 .display { font-family: var(--font-display); font-variation-settings: "SOFT" 60, "WONK" 0; font-weight: 420; letter-spacing: -0.012em; line-height: 1.1; }

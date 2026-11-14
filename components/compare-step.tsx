@@ -6,6 +6,7 @@ import { cropName } from "./data-source";
 import { StepHead, Panel, Slider, RangeBar, ConfidenceBadge, RotationChips } from "./ui";
 import { TradeoffChart, SERIES } from "./charts";
 import { SpeakButton } from "./ask";
+import { siModelOf } from "./model-charts";
 
 export const SCORE_LABEL: Record<ScoreKey, L> = {
   reliability: { en: "Survives this climate", am: "የአየር ንብረቱን ይቋቋማል" },
@@ -103,6 +104,49 @@ function StrategyCard({ s, best }: { s: Strategy; best: boolean }) {
   );
 }
 
+/** The SI model's view of the what-if: share of seasons it calls likely poor, recorded climate vs the scenario. */
+function ClimateOutlook({ analysis, changed, recomputing }: { analysis: Analysis; changed: boolean; recomputing: boolean }) {
+  const { t } = useLang();
+  const m = siModelOf(analysis);
+  if (!m) return null;
+  const a = Math.round(m.outlook.recorded * 100), b = Math.round(m.outlook.scenario * 100);
+  const d = b - a;
+  const tone = d >= 3 ? "var(--failed)" : d <= -3 ? "var(--good)" : "var(--ink-2)";
+  const bar = (v: number, c: string, label: string) => (
+    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)_2.6rem] items-center gap-3 small">
+      <span className="muted">{label}</span>
+      <span className="h-2 rounded-full" style={{ background: "var(--line)" }}><span className="block h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.max(1, v)}%`, background: c }} /></span>
+      <b className="num text-right">{v}%</b>
+    </div>
+  );
+  return (
+    <div className={`mt-6 rounded-[16px] p-5 transition-opacity ${recomputing ? "opacity-70" : ""}`} style={{ background: "var(--card-2)" }}
+      aria-label={t({ en: "Climate outlook from the SI model", am: "ከSI ሞዴሉ የአየር ንብረት እይታ" })} role="group">
+      <p className="eyebrow">{t({ en: "Climate outlook · SI model", am: "የአየር ንብረት እይታ · የSI ሞዴል" })}</p>
+      <p className="mt-2 font-semibold">{t({ en: "With this climate, poor seasons:", am: "በዚህ የአየር ንብረት፣ ደካማ ወቅቶች፦" })}</p>
+      <p className="mt-1 flex items-baseline gap-3" aria-live="polite">
+        <span className="display num text-[44px] leading-none faint">{a}%</span>
+        <span aria-hidden className="display text-[28px] leading-none faint">→</span>
+        <span className="display num text-[56px] leading-none" style={{ color: changed ? tone : "var(--ink)" }}>{b}%</span>
+        <span className="sr-only">{t({ en: `from ${a}% to ${b}%`, am: `ከ${a}% ወደ ${b}%` })}</span>
+      </p>
+      <div className="mt-4 space-y-2">
+        {bar(a, "var(--ink-3)", t({ en: "As recorded", am: "እንደተመዘገበው" }))}
+        {bar(b, changed ? tone : "var(--ink-3)", t({ en: "What-if", am: "ቢሆንስ" }))}
+      </div>
+      <p className="mt-3 small muted">
+        {!changed
+          ? t({ en: "Move the sliders to see how a drier or hotter climate changes the share of poor seasons.", am: "ደረቅ ወይም ሞቃት የአየር ንብረት የደካማ ወቅቶችን ድርሻ እንዴት እንደሚለውጥ ለማየት ተንሸራታቾቹን ያንቀሳቅሱ።" })
+          : d >= 3 ? t({ en: `About ${d} more poor seasons in every 100.`, am: `በየ100 ወቅቶች ወደ ${d} ተጨማሪ ደካማ ወቅቶች።` })
+            : d <= -3 ? t({ en: `About ${-d} fewer poor seasons in every 100.`, am: `በየ100 ወቅቶች ወደ ${-d} ያነሱ ደካማ ወቅቶች።` })
+              : t({ en: "Little change in poor seasons.", am: "በደካማ ወቅቶች ላይ ብዙም ለውጥ የለም።" })}
+        {" "}{t({ en: "A poor season is one in the bottom fifth for this place.", am: "ደካማ ወቅት ማለት ለዚህ ቦታ ከአምስቱ የመጨረሻው አንድ ክፍል ውስጥ ያለ ነው።" })}
+      </p>
+      {!m.inDomain && <p className="mt-2 small" style={{ color: "var(--gold-ink)" }}>{t({ en: "Careful: this place is unlike the farms the model learned from.", am: "ይጠንቀቁ፦ ይህ ቦታ ሞዴሉ ከተማረባቸው እርሻዎች የተለየ ነው።" })}</p>}
+    </div>
+  );
+}
+
 export function CompareStep({ analysis, scenario, setScenario, recomputing, next }: {
   analysis: Analysis; scenario: Scenario; setScenario: (s: Scenario) => void; recomputing: boolean; next: () => void;
 }) {
@@ -130,6 +174,7 @@ export function CompareStep({ analysis, scenario, setScenario, recomputing, next
             <span className="small muted" aria-live="polite">{recomputing ? t({ en: "Recalculating…", am: "እንደገና በማስላት ላይ…" }) : changed ? t({ en: "Showing the what-if climate.", am: "የ'ቢሆንስ' የአየር ንብረትን በማሳየት ላይ።" }) : t({ en: "Showing the climate as recorded.", am: "እንደተመዘገበው የአየር ንብረትን በማሳየት ላይ።" })}</span>
             {changed && <button type="button" className="btn btn-ghost !min-h-[40px]" onClick={() => setScenario({ rainFactor: 1, tempDelta: 0 })}>{t({ en: "Reset", am: "መልስ" })}</button>}
           </div>
+          <ClimateOutlook analysis={analysis} changed={changed} recomputing={recomputing} />
         </Panel>
         <Panel title={{ en: "The trade-off at a glance", am: "ልውውጡ በአንድ እይታ" }}
           note={{ en: "Higher is better on every axis. Faint bars show the bad-year to good-year range.", am: "በእያንዳንዱ ዘንግ ከፍ ማለት የተሻለ ነው። ደብዛዛ አምዶቹ ከመጥፎ እስከ ጥሩ ዓመት ክልል ያሳያሉ።" }}>

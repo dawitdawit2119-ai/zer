@@ -1,7 +1,7 @@
 "use client";
 // Hand-made SVG charts. Every chart is role="img" with an aria-label summary.
 // Text sizes are in viewBox units chosen so labels land at ~11–12 px on a phone.
-import type { SeasonSummary, Strategy, SIModel, Range } from "@/lib/contracts";
+import type { SeasonSummary, Strategy, Range } from "@/lib/contracts";
 import { MONTHS, type L } from "@/lib/i18n";
 import { useLang, fmt } from "./lang";
 import { cropName } from "./data-source";
@@ -240,64 +240,6 @@ export function TradeoffChart({ strategies }: { strategies: Strategy[] }) {
         );
       })}
     </svg>
-  );
-}
-
-/** SI model: actual vs predicted greenness, 1:1 line, this place highlighted. */
-export function ModelScatter({ model }: { model: NonNullable<SIModel> }) {
-  const { t } = useLang();
-  const W = 420, H = 320, pad = { l: 46, r: 14, t: 14, b: 40 };
-  const vals = model.points.flatMap((p) => [p.actual, p.predicted]);
-  const lo = Math.floor(Math.min(...vals) * 20) / 20, hi = Math.ceil(Math.max(...vals) * 20) / 20;
-  const x = (v: number) => pad.l + ((v - lo) / (hi - lo || 1)) * (W - pad.l - pad.r);
-  const y = (v: number) => H - pad.b - ((v - lo) / (hi - lo || 1)) * (H - pad.t - pad.b);
-  const ticks = [lo, (lo + hi) / 2, hi];
-  const local = model.points.filter((p) => p.local);
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img"
-      aria-label={`${t({ en: "Actual versus predicted", am: "ትክክለኛ ከተገመተ ጋር" })}: r² ${model.r2.toFixed(2)}, n ${model.n}. ${local.length} ${t({ en: "points from this place highlighted", am: "የዚህ ቦታ ነጥቦች ጎልተዋል" })}.`}>
-      {ticks.map((v) => (
-        <g key={v}>
-          <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="var(--line)" strokeDasharray="2 4" />
-          <text x={pad.l - 6} y={y(v) + 4} textAnchor="end" fontSize="11" fill="var(--ink-2)">{v.toFixed(2)}</text>
-          <text x={x(v)} y={H - pad.b + 16} textAnchor="middle" fontSize="11" fill="var(--ink-2)">{v.toFixed(2)}</text>
-        </g>
-      ))}
-      <line x1={x(lo)} y1={y(lo)} x2={x(hi)} y2={y(hi)} stroke="var(--ink-3)" strokeDasharray="5 4" />
-      <text x={x(hi) - 4} y={y(hi) + 14} textAnchor="end" fontSize="10.5" fill="var(--ink-3)">{t({ en: "perfect prediction", am: "ፍጹም ግምት" })}</text>
-      {model.points.filter((p) => !p.local).map((p, i) => <circle key={i} cx={x(p.predicted)} cy={y(p.actual)} r="3.6" fill="var(--ink-3)" opacity=".38"><title>{`${p.label}: ${p.actual.toFixed(2)} / ${p.predicted.toFixed(2)}`}</title></circle>)}
-      {local.map((p, i) => (
-        <g key={i}>
-          <circle cx={x(p.predicted)} cy={y(p.actual)} r="6.5" fill="var(--gold)" stroke="var(--card)" strokeWidth="2"><title>{`${p.label}: ${p.actual.toFixed(2)} / ${p.predicted.toFixed(2)}`}</title></circle>
-        </g>
-      ))}
-      <text x={(W + pad.l) / 2} y={H - 6} textAnchor="middle" fontSize="11.5" fill="var(--ink)">{t({ en: "Predicted greenness", am: "የተገመተ ልምላሜ" })}</text>
-      <text transform={`translate(12 ${(H - pad.b) / 2}) rotate(-90)`} textAnchor="middle" fontSize="11.5" fill="var(--ink)">{t({ en: "Measured by satellite", am: "በሳተላይት የተለካ" })}</text>
-    </svg>
-  );
-}
-
-/** Standardised driver weights, centred at zero: right = more greenness, left = less. */
-export function DriverBars({ drivers }: { drivers: NonNullable<SIModel>["drivers"] }) {
-  const { t } = useLang();
-  const max = Math.max(0.01, ...drivers.map((d) => Math.abs(d.weight)));
-  return (
-    <ul className="space-y-3" aria-label={t({ en: "What drives greenness", am: "ልምላሜን የሚወስኑ" })}>
-      {drivers.map((d, i) => {
-        const w = (Math.abs(d.weight) / max) * 50;
-        const pos = d.weight >= 0;
-        return (
-          <li key={i}>
-            <div className="flex items-baseline justify-between small"><span>{t(d.label)}</span>
-              <span className="num font-semibold" style={{ color: pos ? "var(--good)" : "var(--failed)" }}>{pos ? "+" : "−"}{Math.abs(d.weight).toFixed(2)}</span></div>
-            <div className="relative mt-1 h-2.5 rounded-full" style={{ background: "var(--card-2)" }} aria-hidden>
-              <div className="absolute top-0 bottom-0 w-px left-1/2" style={{ background: "var(--line-2)" }} />
-              <div className="absolute top-0 bottom-0 rounded-full" style={{ [pos ? "left" : "right"]: "50%", width: `${w}%`, background: pos ? "var(--good)" : "var(--failed)" }} />
-            </div>
-          </li>
-        );
-      })}
-    </ul>
   );
 }
 
