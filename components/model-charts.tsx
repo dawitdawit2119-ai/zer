@@ -26,7 +26,7 @@ export const signed = (v: number, d = 1) => `${v > 0 ? "+" : v < 0 ? "−" : ""}
 
 // ---------------------------------------------------------------- where it learned
 // Drawn on top of satellite imagery (always dark), so fixed colours are fine here.
-const REGION_COLORS = ["#e9b949", "#8cc4a2", "#74b6d8", "#ec7056", "#d6a8f0", "#f0e68c", "#5fd0c5", "#e48fb8", "#c99d72", "#9fb6c8", "#ffffff"];
+const REGION_COLORS = ["#e9b949", "#8cc4a2", "#74b6d8", "#ec7056", "#d6a8f0", "#f0e68c", "#5fd0c5", "#e48fb8", "#c99d72", "#9fb6c8", "#ffffff", "#ffa94d", "#a3e635", "#7dd3fc"];
 // Region ids may arrive as names ("East Africa") or slugs ("east-africa", "s-asia"); both map to plain words.
 const REGION_L: Record<string, L> = {
   "east-africa": { en: "East Africa", am: "ምሥራቅ አፍሪካ" }, "west-africa": { en: "West Africa", am: "ምዕራብ አፍሪካ" },
@@ -43,7 +43,22 @@ const REGION_L: Record<string, L> = {
   "south-america": { en: "South America", am: "ደቡብ አሜሪካ" }, "s-america": { en: "South America", am: "ደቡብ አሜሪካ" },
   "central-america": { en: "Central America", am: "መካከለኛው አሜሪካ" }, "c-america": { en: "Central America", am: "መካከለኛው አሜሪካ" },
   australia: { en: "Australia", am: "አውስትራሊያ" }, oceania: { en: "Oceania", am: "ኦሽንያ" },
+  // the 14 regions of scripts/si/training-points.json
+  "ethiopian-highlands": { en: "Ethiopian highlands", am: "የኢትዮጵያ ደጋማ አካባቢዎች" },
+  "sahel-west-africa": { en: "Sahel & West Africa", am: "ሳሕልና ምዕራብ አፍሪካ" },
+  "central-southern-africa": { en: "Central & Southern Africa", am: "መካከለኛውና ደቡባዊ አፍሪካ" },
+  "north-africa-middle-east": { en: "North Africa & Middle East", am: "ሰሜን አፍሪካና መካከለኛው ምሥራቅ" },
+  "russia-central-asia": { en: "Russia & Central Asia", am: "ሩሲያና መካከለኛው እስያ" },
+  "mexico-central-america": { en: "Mexico & Central America", am: "ሜክሲኮና መካከለኛው አሜሪካ" },
 };
+
+// Units of the SI model's features (lib/si-features.ts SI_FEATURES), in Amharic.
+const UNIT_AM: Record<string, string> = {
+  "× normal": "× ከተለመደው", "days": "ቀናት", "days vs normal": "ቀናት ከተለመደው ጋር", "count vs normal": "ብዛት ከተለመደው ጋር",
+  "°C vs normal": "°ሴ ከተለመደው ጋር", "nights vs normal": "ሌሊቶች ከተለመደው ጋር", "vs normal (0–1 scale)": "ከተለመደው ጋር (0–1 መለኪያ)",
+  "share of normal evaporation": "ከተለመደው ትነት ድርሻ", "yearly rain ÷ evaporation": "ዓመታዊ ዝናብ ÷ ትነት", "°C": "°ሴ", "° latitude": "° ኬክሮስ",
+};
+export const unitL = (u: string): L => ({ en: u, am: UNIT_AM[u] ?? u });
 const slug = (r: string) => r.toLowerCase().replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const regionName = (r: string): L => {
   const k = slug(r);
@@ -128,7 +143,7 @@ export function CurveChart({ c }: { c: SI["curves"][number] }) {
   const iMin = c.y.indexOf(Math.min(...c.y)), iMax = c.y.indexOf(Math.max(...c.y));
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img"
-      aria-label={`${t(c.label)}: ${t({ en: "lowest greenness at", am: "ዝቅተኛው ልምላሜ በ" })} ${nice(c.x[iMin])} ${c.unit} (${signed(c.y[iMin])}), ${t({ en: "highest at", am: "ከፍተኛው በ" })} ${nice(c.x[iMax])} ${c.unit} (${signed(c.y[iMax])})`}>
+      aria-label={`${t(c.label)}: ${t({ en: "lowest greenness at", am: "ዝቅተኛው ልምላሜ በ" })} ${nice(c.x[iMin])} ${t(unitL(c.unit))} (${signed(c.y[iMin])}), ${t({ en: "highest at", am: "ከፍተኛው በ" })} ${nice(c.x[iMax])} ${t(unitL(c.unit))} (${signed(c.y[iMax])})`}>
       <path d={below} fill="var(--failed)" opacity=".16" />
       <path d={above} fill="var(--good)" opacity=".1" />
       <line x1={pad.l} x2={W - pad.r} y1={y(0)} y2={y(0)} stroke="var(--line-2)" />
@@ -137,7 +152,7 @@ export function CurveChart({ c }: { c: SI["curves"][number] }) {
       <text x={W - pad.r} y={12} textAnchor="end" fontSize="11" fill="var(--failed)">↓ {t({ en: "poorer", am: "ደካማ" })}</text>
       <path d={line} fill="none" stroke="var(--ink)" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" />
       <text x={pad.l} y={H - 8} fontSize="11" fill="var(--ink-2)">{nice(x0)}</text>
-      <text x={(pad.l + W - pad.r) / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--ink-3)">{c.unit}</text>
+      <text x={(pad.l + W - pad.r) / 2} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--ink-3)">{t(unitL(c.unit))}</text>
       <text x={W - pad.r} y={H - 8} textAnchor="end" fontSize="11" fill="var(--ink-2)">{nice(x1)}</text>
     </svg>
   );
