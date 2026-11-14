@@ -45,3 +45,4 @@ next-env.d.ts
 
 # live NASA POWER lookups cached by app/api/climate
 /.cache/
+__pycache__/
