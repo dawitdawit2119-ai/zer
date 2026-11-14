@@ -6,6 +6,7 @@ import type { AnalysisInput, LocationData, Place, SoilType } from "../lib/contra
 import { analyze, placeMetrics } from "../lib/analyze.ts";
 import { CROP } from "../lib/crops.ts";
 import { doyLabel } from "../lib/i18n.ts";
+import { SI } from "../lib/si-model.ts";
 
 const root = new URL("../", import.meta.url);
 const read = (rel: string) => JSON.parse(readFileSync(new URL(rel, root), "utf8"));
@@ -58,6 +59,12 @@ const synthPlaces: { place: Place; data: LocationData; soil: SoilType }[] = [
   },
 ];
 
+function corr(x: number[], y: number[]) {
+  const mx = x.reduce((a, b) => a + b, 0) / x.length, my = y.reduce((a, b) => a + b, 0) / y.length;
+  let sxy = 0, sxx = 0, syy = 0;
+  x.forEach((v, i) => { sxy += (v - mx) * (y[i] - my); sxx += (v - mx) ** 2; syy += (y[i] - my) ** 2; });
+  return sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0;
+}
 const nm = (ids: string[]) => ids.map((id) => CROP[id].name.en).join(" → ");
 const day = (d: number | null) => (d === null ? "—" : doyLabel(((Math.round(d) - 1) % 365) + 1));
 
@@ -74,7 +81,7 @@ function run(place: Place, data: LocationData, soil: SoilType, water: "rainfed" 
   analyze({ ...input, priorities: { ...input.priorities, income: 3 }, coverCrop: true });
   const tWarm = performance.now() - t1;
   const t2 = performance.now();
-  analyze({ ...input, scenario: { rainFactor: 0.9, tempDelta: 1 } });
+  const aScen = analyze({ ...input, scenario: { rainFactor: 0.8, tempDelta: 1.5 } });
   const tScen = performance.now() - t2;
   const m = placeMetrics(place, data);
 
@@ -97,11 +104,23 @@ function run(place: Place, data: LocationData, soil: SoilType, water: "rainfed" 
     if (s.ranges.food) console.log(`          food range ${JSON.stringify(s.ranges.food)}; gains: ${s.tradeoff.gains.map((g) => g.text.en).join(", ")}; costs: ${s.tradeoff.costs.map((g) => g.text.en).join(", ")}`);
   }
   console.log(`  metrics: ${JSON.stringify(m)}`);
-  console.log(`  model: n=${a.model?.n} r2=${a.model?.r2} local points=${a.model?.points.filter((p) => p.local).length}`);
+  if (a.model) {
+    const md = a.model, loc = md.local, seen = loc.filter((q) => q.actual !== null);
+    const r = seen.length > 2 ? corr(seen.map((q) => q.predicted), seen.map((q) => q.actual!)) : null;
+    console.log(`  model: ${loc.length} seasons, ${seen.length} with satellite greenness${r === null ? "" : ` (predicted vs seen r = ${r.toFixed(2)})`}; inDomain ${md.inDomain}; poor-season outlook ${Math.round(md.outlook.recorded * 100)}% as recorded → ${Math.round((aScen.model?.outlook.scenario ?? NaN) * 100)}% with rain −20%, +1.5 °C`);
+    const last = loc[loc.length - 1];
+    if (last) console.log(`         ${last.year} ${last.season.en}: predicted ${last.predicted}, seen ${last.actual}, pPoor ${last.pPoor}; why: ${last.why.map((w) => `${w.key} ${w.effect}`).join(", ")}`);
+  } else console.log("  model: none");
   console.log(`  timing: first ${tCold.toFixed(0)} ms, priorities+cover ${tWarm.toFixed(1)} ms, new scenario ${tScen.toFixed(0)} ms; facts ${a.factsForAI.length} chars`);
   return a;
 }
 
+{
+  const k = SI.skill;
+  const row = (n: string, s: typeof k.region) => `  ${n.padEnd(22)} trees r2 ${s.hgb.r2.toFixed(3)} AUC ${s.hgb.auc.toFixed(3)} | ridge r2 ${s.ridge.r2.toFixed(3)} | old linear r2 ${s.old.r2.toFixed(3)} AUC ${s.old.auc.toFixed(3)} | n ${s.n}`;
+  console.log(`SI model (${SI.generated}): ${SI.data.places} places, ${SI.data.regions} regions, ${SI.data.seasons} seasons; ${SI.regressor.trees.length}+${SI.classifier.trees.length} trees`);
+  console.log(row("region held out", k.region)); console.log(row("place held out", k.place)); console.log(row("2019-2025 held out", k.time));
+}
 const files = readdirSync(new URL("public/data/", root)).filter((f) => f.endsWith(".json"));
 const only = process.env.SITE?.split(",");
 for (const f of files) {
@@ -110,7 +129,7 @@ for (const f of files) {
   const raw = read(`public/data/${f}`);
   const data: LocationData = {
     start: raw.start, lat: raw.lat, lon: raw.lon, elevation: raw.elevation, rain: raw.rain, tmax: raw.tmax, tmin: raw.tmin,
-    rainModel: raw.rainModel, rainSource: raw.rainSource ?? "", tempSource: raw.tempSource ?? "NASA POWER",
+    rainModel: raw.rainModel, soil: raw.soil, rainSource: raw.rainSource ?? "", tempSource: raw.tempSource ?? "NASA POWER",
     terrain: raw.terrain ?? terrain[id], green: raw.green ?? ndvi[id],
   };
   const place = placeFor(id, data);

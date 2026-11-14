@@ -49,8 +49,11 @@ export function buildFacts(input: AnalysisInput, a: Omit<Analysis, "factsForAI">
     for (const [k, items] of Object.entries(s.explanation)) if (items.length) L.push(`  ${k}: ${items.map((x) => x.en).join(" | ")}`);
   }
   if (a.model) {
-    const m = a.model;
-    L.push(`\nSI MODEL: ${m.name.en}. ${m.method.en}. Predicts ${m.target.en}. n=${m.n}, r2=${m.r2}, rmse=${m.rmse}. Drivers (standardised): ${m.drivers.map((d) => `${d.label.en} ${d.weight}`).join(", ")}. Caveat: ${m.note.en}`);
+    const m = a.model, k = m.skill;
+    const dir = (d: number) => (d > 0 ? "more → greener" : d < 0 ? "more → browner" : "mixed effect");
+    L.push(`\nSI MODEL: ${m.name.en}. ${m.method.en} Predicts ${m.target.en}. Skill on world regions left out of training: r2 ${k.r2.toFixed(2)} (simple linear model ${k.baselineR2.toFixed(2)}), poor-season AUC ${k.auc.toFixed(2)} (linear ${k.baselineAuc.toFixed(2)}), Brier ${k.brier.toFixed(3)}. ${k.validation.en} Main drivers: ${m.drivers.slice(0, 5).map((d) => `${d.label.en} ${Math.round(d.importance * 100)}% (${dir(d.direction)})`).join(", ")}.`);
+    const recent = m.local.slice(-4).map((s) => `${s.year} ${s.season.en}: predicted ${s.predicted.toFixed(2)}${s.actual === null ? "" : `, seen ${s.actual.toFixed(2)}`}, chance poor ${Math.round(s.pPoor * 100)}%${s.why.length ? ` (${s.why.slice(0, 2).map((w) => `${w.label.en} ${w.effect > 0 ? "+" : ""}${w.effect.toFixed(2)}`).join(", ")})` : ""}`);
+    L.push(`SI MODEL HERE: greenness anomalies are z-scores (0 = normal for this place, -1 = clearly browner). Expected share of poor seasons ${Math.round(m.outlook.recorded * 100)}% with the climate as recorded${m.outlook.scenario !== m.outlook.recorded ? `, ${Math.round(m.outlook.scenario * 100)}% under the what-if scenario` : ""}. ${m.inDomain ? "This place's climate is inside the training range." : "This place's climate is OUTSIDE the training range: low trust."} Recent seasons: ${recent.join("; ")}. Caveat: ${m.note.en}`);
   }
   return L.join("\n");
 }

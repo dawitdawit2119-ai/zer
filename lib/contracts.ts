@@ -39,6 +39,7 @@ export type LocationData = {
   tmax: number[]; // °C
   tmin: number[]; // °C
   rainModel?: number[]; // NASA POWER model rain kept for comparison when `rain` is satellite (IMERG)
+  soil?: number[]; // NASA POWER GWETROOT root-zone soil wetness, 0–1, daily (same length as rain)
   rainSource: string;
   tempSource: string;
   terrain?: Terrain;
@@ -94,12 +95,37 @@ export type CropFitView = {
   goodYears: number; years: number; plantingDoy: number | null; cycleDays: number; fixesNitrogen: boolean;
 };
 
+/** One season as the SI model sees it at this place. */
+export type SISeason = {
+  year: number;
+  season: L; // "Kiremt", "Main season"…
+  actual: number | null; // observed peak greenness anomaly (z-score within this place); null = no MODIS for that season
+  predicted: number; // model's predicted anomaly (z-score)
+  pPoor: number; // model probability (0–1) that the season is poor (bottom fifth for this place)
+  why: { key: string; label: L; effect: number }[]; // top contributions to `predicted`, largest |effect| first (z units)
+};
+
+/** The SI model: gradient-boosted trees trained on NASA data from hundreds of cropland places. */
 export type SIModel = {
-  name: L; method: L; // plain description of the model, e.g. "linear regression on 50 site-seasons"
-  target: L; // what it predicts, e.g. "peak crop greenness (MODIS NDVI)"
-  r2: number; n: number; rmse: number;
-  drivers: { label: L; weight: number }[]; // standardised effect sizes, sign shows direction
-  points: { label: string; actual: number; predicted: number; local: boolean }[]; // local = this place
+  name: L; method: L;
+  target: L; // what it predicts, e.g. "how green the crops get at the season's peak (MODIS NDVI), compared with normal for that place"
+  n: number; // training seasons
+  places: number; // training places
+  regions: number; // world regions in the training data
+  skill: {
+    r2: number; // cross-validated on regions left out of training
+    auc: number; // poor-season classifier, same validation
+    brier: number;
+    baselineR2: number; // simple linear model, same validation, for comparison
+    baselineAuc: number;
+    validation: L; // plain description of how skill was tested
+  };
+  drivers: { key: string; label: L; importance: number; direction: 1 | -1 | 0 }[]; // importance 0–1 (sums to 1); direction = higher value → greener (1) / browner (-1)
+  curves: { key: string; label: L; unit: string; x: number[]; y: number[] }[]; // partial dependence of predicted anomaly on the top drivers
+  trainingSites: { lat: number; lon: number; region: string }[];
+  local: SISeason[]; // this place, every season with data, oldest first
+  outlook: { recorded: number; scenario: number }; // share of seasons predicted poor (0–1) with the climate as recorded vs under the what-if scenario
+  inDomain: boolean; // false when this place's climate lies outside what the model was trained on
   note: L; // honest caveat
 } | null;
 

@@ -566,20 +566,3 @@ export function satelliteVsModel(data: LocationData, plan: Plan, isET: boolean):
       },
   };
 }
-
-// ---------------------------------------------------------------- features for the SI model
-export type SeasonFeatures = { year: number; rain: number; onsetDoy: number | null; tmaxMean: number; longestDry: number; frostNights: number };
-
-/** Main-season climate of every year: the inputs of the greenness model. */
-export function seasonFeatures(p: Prepared, plan: Plan): SeasonFeatures[] {
-  return plan.seasons[0].years.map((s) => {
-    const from = s.onset ?? s.start;
-    let tx = 0, k = 0;
-    for (let i = s.start; i <= s.end; i++) { tx += p.tmax[i]; k++; }
-    return {
-      year: s.year, rain: s.rain, onsetDoy: s.onset === null ? null : doyIn(p, s.onset, s.year),
-      tmaxMean: k ? tx / k : 0, longestDry: longestDry(p.rain, from, s.end),
-      frostNights: countWhere(p.tmin, s.start, s.end, (t) => t <= FROST_NIGHT_C),
-    };
-  });
-}
