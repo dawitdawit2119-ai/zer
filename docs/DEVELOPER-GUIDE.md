@@ -1,6 +1,6 @@
 # Zer · ዘር — Developer Guide
 
-For a developer joining the project. Covers the code on GitLab branch **`zer-app`**.
+For a developer joining the project. Covers the code on GitLab branch **`main`** (work happens on `zer-app`, merged through merge requests).
 
 ---
 
@@ -14,7 +14,7 @@ Zer does all of these for **any farm on Earth**, with **Ethiopia in depth** (Amh
 
 ## 2. Repo and branch
 
-- GitLab: `https://gitlab.com/biniambeza544/nasa-hackathon`, branch **`zer-app`**.
+- GitLab: `https://gitlab.com/biniambeza544/nasa-hackathon`, branch **`main`** (merged from `zer-app` in MR 1).
 - `main` is protected. Merge `zer-app` → `main` through a merge request (Maintainer role).
 - Commits are small and per feature: `git log --oneline` shows the build-up.
 
@@ -146,7 +146,7 @@ All analysis is **deterministic** and runs **in the browser** (well under 150 ms
 - **Uncertainty:** each strategy has 10/50/90th-percentile **ranges** over the 25 years, and a **confidence** level (high/medium/low) with reasons: satellite vs model rain, live point vs showcase, how variable outcomes are, and crops near their limits.
 - **Trade-offs:** gains and costs against the current rotation, in plain words.
 - **Season Replay:** each strategy is replayed over every real year (2001–2025).
-- **SI model** (`si-model.ts`, fitted by `scripts/fit-model.ts`): least squares on within-place anomalies. It predicts a year's peak MODIS greenness from season rain, onset delay, heat, dry spell and frost. It is fitted on 105 site-seasons from 11 places, and the fit is **weak** (r² ≈ 0.12, leave-one-place-out < 0). The app says this plainly, so don't oversell it.
+- **SI model** (`si-model.ts` + `si-eval.ts`, trained by `scripts/si/train.py`): gradient-boosted trees (150 regressor + 150 classifier) on 19 NASA POWER season features (`si-features.ts`). The target is each season's peak MODIS greenness compared with the place's own normal; "poor" = the bottom fifth. Trained on 8,314 seasons from 327 places in 14 regions (`scripts/si/training-points.json`). Pipeline: `pick-points.py` → `fetch-power-si.mjs` + `fetch-ndvi-wms.py` (data in `C:/Users/dawit/zer-data`, outside git) → `build-training.ts` → `train.py` → `check-parity.ts`. Region-held-out AUC 0.61, R² 0.041, ahead of the ridge and old linear baselines; probabilities are well calibrated. Weather explains only ~5% of year-to-year greenness, so the app presents it as risk, not yield. Full report: `zer-data/train-report.txt`.
 - **Check everything:** `node scripts/check-engine.ts` (filter with `SITE=a,b`, add `FACTS=1` to print the AI fact sheet).
 
 ---
