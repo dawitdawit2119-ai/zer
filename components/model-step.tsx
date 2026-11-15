@@ -44,7 +44,7 @@ function Hero({ model, place }: { model: SI; place: Place }) {
       // r² can go below zero on unseen regions (worse than guessing "a normal season"): show 0%, say so plainly
       v: `${Math.max(0, pct(s.r2))}%`,
       k: { en: "of the difference between good and poor seasons, explained", am: "በጥሩና በደካማ ወቅት መካከል ካለው ልዩነት የተብራራው" },
-      sub: s.r2 < 0.05
+      sub: s.r2 <= 0
         ? { en: `On world regions it never saw, it does no better than guessing a normal season. A simple model: ${Math.max(0, pct(s.baselineR2))}%.`, am: `ፈጽሞ ባላያቸው የዓለም አካባቢዎች ላይ የተለመደ ወቅት ከመገመት የተሻለ አይሠራም። ቀላል ሞዴል፦ ${Math.max(0, pct(s.baselineR2))}%።` }
         : { en: `on world regions it never saw. A simple model manages ${Math.max(0, pct(s.baselineR2))}%.`, am: `ፈጽሞ ባላያቸው የዓለም አካባቢዎች ላይ። ቀላል ሞዴል ${Math.max(0, pct(s.baselineR2))}% ብቻ ያገኛል።` },
       bars: <VsBaseline si={Math.max(0, s.r2)} base={Math.max(0, s.baselineR2)} max={Math.max(0.5, s.r2)} />,
